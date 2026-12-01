@@ -4,7 +4,8 @@ export function useIngredientColumnWidth() {
   const ref = useRef<HTMLTableElement>(null)
   useLayoutEffect(() => {
     const table = ref.current
-    if (!table) return
+    // data-ingredient-fill: the name column takes the remaining width from CSS.
+    if (!table || table.dataset.ingredientFill !== undefined) return
     let frame = 0
     function measure() {
       const header = table!.tHead?.rows[0]?.cells[0]

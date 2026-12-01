@@ -8,7 +8,7 @@ import { useLanguage } from '../context/LanguageContext'
 import { useSearch } from '../context/SearchContext'
 import { useAdmin } from '../context/AdminContext'
 import './SiteHeader.css'
-import { CONTACT_URL } from '../constants/contact'
+import { INSTAGRAM_DM_URL } from '../constants/contact'
 import { shopFeatures } from '../constants/shopFeatures'
 
 export function SiteHeader() {
@@ -32,7 +32,7 @@ export function SiteHeader() {
   const navLinks = links.map(link => <NavLink key={link.to} to={link.to} end={link.end}
     className={({ isActive }) => isActive || (link.to === '/recipes' && pathname.startsWith('/recipe/')) || (link.to === '/blending-tea' && (pathname.startsWith('/product/') || pathname.startsWith('/products/') || pathname === '/shop-settings')) ? 'is-active' : ''}
     onClick={() => { if (link.to === '/recipes') resetHome(); setMenuOpen(false) }}>{link.label}</NavLink>)
-  const contactLink = <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>Contact</a>
+  const contactLink = <a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>Contact</a>
   const adminLink = <Button variant="ghost" size="content" className={`reference-admin-link${pathname === '/admin' ? ' is-active' : ''}`} onClick={async () => {
     setMenuOpen(false)
     if (isAdmin) {

@@ -28,3 +28,41 @@
 .ingredient-csv-table .data-table thead { position: sticky; top: 0; z-index: 3; }
 .ingredient-csv-table .data-table :is(th, td) { font-weight: 400; }
 .ingredient-csv-table .data-table :is(th, td):nth-child(n+8) { font-weight: 700; }
+
+/* The list table always fits its width: numeric columns are shares, the name column fills the rest. */
+.ingredient-csv { scroll-margin-top: calc(var(--site-header-height, 64px) + 80px); }
+.ingredient-csv-table.table-container--sticky-header { overflow-x: hidden; }
+.ingredient-csv-table .data-table { min-width: 0; }
+.ingredient-csv-table .data-table :is(th, td) { padding: 10px 8px; }
+.ingredient-csv-table .data-table thead th { word-break: keep-all; }
+.ingredient-csv-table .data-table thead th:nth-child(2) { width: 12%; }
+.ingredient-csv-table .data-table thead th:nth-child(n+3):nth-child(-n+5) { width: 7%; }
+.ingredient-csv-table .data-table thead th:nth-child(6) { width: 8%; }
+.ingredient-csv-table .data-table thead th:nth-child(n+7) { width: 9%; }
+.ingredient-csv-table .data-table input[type="number"] { min-width: 0; width: 100%; max-width: 96px; padding-inline: 6px; background: #FFFFFF; appearance: textfield; }
+.ingredient-csv-table .data-table input[type="number"]::-webkit-inner-spin-button { appearance: none; }
+.ingredient-pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin-top: 24px; font-variant-numeric: tabular-nums; }
+.ingredient-pagination > span { min-width: 24px; text-align: center; }
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ingredient-csv-table .data-table :is(th, td) { padding-inline: 4px; }
+  .ingredient-csv-table .data-table thead th { font-size: 12px; letter-spacing: 0; }
+  .ingredient-csv-table .data-table thead th svg:not(.text-primary) { display: none; }
+}
+
+/* Narrow screens: ten columns cannot fit, so each ingredient becomes a block with labelled values. */
+@media (max-width: 767px) {
+  .ingredient-pagination { gap: 2px; }
+  .ingredient-csv .ingredient-pagination > [data-slot="button"] { width: 32px; min-width: 32px; max-width: 32px; padding: 0; }
+  .ingredient-pagination > span { min-width: 16px; }
+  .ingredient-csv-table.table-container--sticky-header { max-height: none; overflow: visible; }
+  .ingredient-csv-table .data-table,
+  .ingredient-csv-table .data-table :is(thead, tbody) { display: block; width: 100%; }
+  .ingredient-csv-table .data-table thead { position: static; }
+  .ingredient-csv-table .data-table thead tr { display: flex; flex-wrap: wrap; height: auto; }
+  .ingredient-csv-table .data-table thead th:nth-child(n) { display: block; width: auto; position: static; border: 0; }
+  .ingredient-csv-table .data-table tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: auto; border-bottom: 1px solid var(--table-border); }
+  .ingredient-csv-table .data-table tbody td { display: block; position: static; border: 0; }
+  .ingredient-csv-table .data-table tbody td:first-child { grid-column: 1 / -1; font-weight: 700; }
+  .ingredient-csv-table .data-table tbody td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
+}
