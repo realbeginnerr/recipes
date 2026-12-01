@@ -2,6 +2,8 @@ import { getIngredientDisplayName } from '../utils/displayNames'
 import type { FirestoreIngredient } from '../services/ingredientService'
 import { Fragment, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useAdmin } from '../context/AdminContext'
 import { useLanguage } from '../context/LanguageContext'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from './ui/table'
 import { Input } from './ui/input'
@@ -39,6 +41,7 @@ function pageItems(page: number, count: number) {
 export function IngredientCsvTable({ ingredients }: { ingredients: FirestoreIngredient[] }) {
   const { language } = useLanguage()
   const ko = language === 'ko'
+  const { isAdmin } = useAdmin()
   const [sort, setSort] = useState({ column: 0, ascending: true })
   const [amounts, setAmounts] = useState<Record<string, string>>({})
   const root = useRef<HTMLDivElement>(null)
@@ -75,8 +78,8 @@ export function IngredientCsvTable({ ingredients }: { ingredients: FirestoreIngr
     root.current?.scrollIntoView?.({ block: 'start' })
   }
   const headings = ko
-    ? ['재료명', 'g', '탄수화물(g)', '단백질(g)', '지방(g)', 'T', 't', 'cup', '개, 장', '병, 캔, 팩']
-    : ['Ingredient', 'g', 'Carbs (g)', 'Prot. (g)', 'Fat (g)', 'T', 't', 'cup', 'Pieces, sheets', 'Bottles, cans, packs']
+    ? ['재료명', 'g', '탄수화물(g)', '단백질(g)', '지방(g)', 'T', 't', 'cup', '개/장', '병/캔/팩']
+    : ['Ingredient', 'g', 'Carbs (g)', 'Prot. (g)', 'Fat (g)', 'T', 't', 'cup', 'Piece/sheet', 'Bottle/can/pack']
   return <div ref={root} className="ingredient-csv">
     <div className="table-container table-container--sticky-header ingredient-csv-table">
       <Table className="data-table" data-ingredient-fill="">
@@ -88,7 +91,7 @@ export function IngredientCsvTable({ ingredients }: { ingredients: FirestoreIngr
             <button type="button" className="inline-flex cursor-pointer items-center gap-1 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               aria-label={`${heading} ${ko ? (ascending ? '오름차순 정렬' : '내림차순 정렬') : (ascending ? 'sort ascending' : 'sort descending')}`}
               onClick={() => setSort({ column, ascending })}>
-              <span>{heading.split(/(?=\()/).map((part, index) => <Fragment key={index}>{index > 0 && <wbr />}{part}</Fragment>)}</span><Icon className={`size-3 shrink-0 ${active ? 'text-primary' : 'text-muted-foreground/50'}`} aria-hidden="true" />
+              <span>{heading.split(/(?=\()|(?<=\/)/).map((part, index) => <Fragment key={index}>{index > 0 && <wbr />}{part}</Fragment>)}</span><Icon className={`size-3 shrink-0 ${active ? 'text-primary' : 'text-muted-foreground/50'}`} aria-hidden="true" />
             </button>
           </TableHead>
         })}</TableRow></TableHeader>
@@ -97,7 +100,9 @@ export function IngredientCsvTable({ ingredients }: { ingredients: FirestoreIngr
           const amount = amounts[ingredient.id]
           const factor = amount !== undefined && grams ? Number(amount) / grams : 1
           return <TableRow key={ingredient.id}>
-            <TableCell>{name}</TableCell>
+            <TableCell>{isAdmin
+              ? <Link className="ingredient-name-link" to={`/ingredient/${encodeURIComponent(ingredient.id)}/edit`} target="_blank" rel="noopener noreferrer" title={ko ? '식재료 수정 (새 탭)' : 'Edit ingredient (new tab)'}>{name}</Link>
+              : name}</TableCell>
             {values.map((value, index) => {
               const display = format(value === undefined ? undefined : value * factor)
               return <TableCell key={index} data-label={headings[index + 1]}>{index === 0 && grams !== undefined
