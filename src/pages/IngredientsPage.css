@@ -38,6 +38,8 @@
 .ingredient-csv-table .data-table thead { top: calc(var(--site-header-height, 64px) + 73px); }
 .ingredient-csv-table .data-table { min-width: 0; }
 .ingredient-csv-table .data-table :is(th, td) { padding: 10px 8px; }
+/* The first column gets 10px more room on its left only. */
+@media (min-width: 768px) { .ingredient-csv .ingredient-csv-table .data-table :is(th, td):first-child { padding-left: 18px; } }
 .ingredient-csv-table .data-table thead th { word-break: keep-all; }
 .ingredient-csv-table .data-table thead th:nth-child(2) { width: 12%; }
 .ingredient-csv-table .data-table thead th:nth-child(n+3):nth-child(-n+5) { width: 9%; }

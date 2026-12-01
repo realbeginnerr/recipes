@@ -78,8 +78,8 @@ export function IngredientCsvTable({ ingredients }: { ingredients: FirestoreIngr
     root.current?.scrollIntoView?.({ block: 'start' })
   }
   const headings = ko
-    ? ['재료명', 'g', '탄수화물(g)', '단백질(g)', '지방(g)', 'T', 't', 'cup', '개/장', '병/캔/팩']
-    : ['Ingredient', 'g', 'Carbs (g)', 'Prot. (g)', 'Fat (g)', 'T', 't', 'cup', 'Piece/sheet', 'Bottle/can/pack']
+    ? ['식재료', 'g', '탄(g)', '단(g)', '지(g)', 'T', 't', 'cup', '개/장', '병/캔/팩']
+    : ['Ingredient', 'g', 'C (g)', 'P (g)', 'F (g)', 'T', 't', 'cup', 'Piece/sheet', 'Bottle/can/pack']
   return <div ref={root} className="ingredient-csv">
     <div className="table-container table-container--sticky-header ingredient-csv-table">
       <Table className="data-table" data-ingredient-fill="">
