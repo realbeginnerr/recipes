@@ -67,7 +67,7 @@ IA의 To-Be 문서는 제안 자료이며 본 PRD의 현재 기능과 구분한�
 | REC-04 | 재료 보기 전환 | 보관 위치별·요리 그룹별 보기를 전환해도 같은 재료와 계산 상태를 유지한다. | `src/utils/recipeCookingGroups.ts`, `src/pages/RecipeDetailPage.tsx` |
 | REC-05 | 관리자 기록·수정 | 이름, 재료와 수량·단위, 요리 그룹, 분할 수, 메모, 원본 링크, 이미지·분류 등 편집 화면에서 제공하는 정보를 저장한다. 다시 조회하면 저장한 값으로 계산한다. | `src/pages/AddRecipePage.tsx`, `src/pages/RecipeManagementPage.tsx`, `src/components/RecipeTable.tsx` |
 | REC-06 | 관리자 삭제 | 삭제한 레시피를 병합된 목록에서 제거한다. 저장소에서는 삭제 표시를 사용하는 논리 삭제다. | `src/services/recipeService.ts` |
-| ING-01 | 식재료 탐색 | 이름, 영양 분류, 보관 위치, 즐겨찾기 조건으로 조회하고 그리드·목록을 전환한다. 공개 그리드에 즐겨찾기 추가 기능이 있다고 해석하지 않는다. | `src/pages/IngredientsPage.tsx` |
+| ING-01 | 식재료 탐색 | 이름, 영양 분류, 보관 위치, 즐겨찾기 조건으로 조회하고 기본 목록형으로 표시한다. 그리드·목록 전환은 숨김 상태다(2026-12-01 대표님 지시). 공개 그리드에 즐겨찾기 추가 기능이 있다고 해석하지 않는다. | `src/pages/IngredientsPage.tsx` |
 | ING-02 | 재료별 활용 | 카드에서 양에 따른 영양과 관련 레시피를 확인한다. 독립된 공개 식재료 상세 페이지는 없다. | `src/pages/IngredientsPage.tsx` |
 | ING-03 | 관리자 식재료 관리 | 기준량·기준 단위, 탄단지, 허용 단위와 환산값 등 계산에 필요한 재료 정보를 등록·수정한다. | `src/pages/IngredientEditPage.tsx`, `src/pages/IngredientManagementPage.tsx` |
 | AUTH-01 | 관리자 인증 | 허용된 Google 관리자 계정만 관리 화면을 이용한다. 인증 대기·권한 없음·팝업 오류를 처리한다. | `src/context/AdminContext.tsx`, `src/components/AddPageAccessProvider.tsx` |

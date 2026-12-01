@@ -60,7 +60,7 @@
   .ingredient-csv-table .data-table :is(thead, tbody) { display: block; width: 100%; }
   .ingredient-csv-table .data-table thead { position: static; }
   .ingredient-csv-table .data-table thead tr { display: flex; flex-wrap: wrap; height: auto; }
-  .ingredient-csv-table .data-table thead th:nth-child(n) { display: block; width: auto; position: static; border: 0; }
+  .ingredient-csv .ingredient-csv-table .data-table thead th:nth-child(n):nth-child(n) { display: block; flex: 0 0 auto; width: auto; position: static; border: 0; }
   .ingredient-csv-table .data-table tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: auto; border-bottom: 1px solid var(--table-border); }
   .ingredient-csv-table .data-table tbody td { display: block; position: static; border: 0; }
   .ingredient-csv-table .data-table tbody td:first-child { grid-column: 1 / -1; font-weight: 700; }
