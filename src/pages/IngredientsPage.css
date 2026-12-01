@@ -33,7 +33,9 @@
 
 /* The list table always fits its width: numeric columns are shares, the name column fills the rest. */
 .ingredient-csv { scroll-margin-top: calc(var(--site-header-height, 64px) + 80px); }
-.ingredient-csv-table.table-container--sticky-header { overflow-x: hidden; }
+/* No inner scrolling: the page scrolls, and the header row stays below the site header and filter bar. */
+.ingredient-csv-table.table-container--sticky-header { max-height: none; overflow: visible; }
+.ingredient-csv-table .data-table thead { top: calc(var(--site-header-height, 64px) + 73px); }
 .ingredient-csv-table .data-table { min-width: 0; }
 .ingredient-csv-table .data-table :is(th, td) { padding: 10px 8px; }
 .ingredient-csv-table .data-table thead th { word-break: keep-all; }
@@ -57,7 +59,6 @@
   .ingredient-pagination { gap: 2px; }
   .ingredient-csv .ingredient-pagination > [data-slot="button"] { width: 32px; min-width: 32px; max-width: 32px; padding: 0; }
   .ingredient-pagination > span { min-width: 16px; }
-  .ingredient-csv-table.table-container--sticky-header { max-height: none; overflow: visible; }
   .ingredient-csv-table .data-table,
   .ingredient-csv-table .data-table :is(thead, tbody) { display: block; width: 100%; }
   .ingredient-csv-table .data-table thead { position: static; }

@@ -72,8 +72,6 @@ export function IngredientCsvTable({ ingredients }: { ingredients: FirestoreIngr
   const page = paging.key === resetKey ? Math.min(paging.page, pageCount) : 1
   function changePage(next: number) {
     setPaging({ key: resetKey, page: next })
-    const scroller = root.current?.querySelector('.ingredient-csv-table')
-    if (scroller) scroller.scrollTop = 0
     root.current?.scrollIntoView?.({ block: 'start' })
   }
   const headings = ko
