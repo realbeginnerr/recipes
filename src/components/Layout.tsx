@@ -21,7 +21,7 @@ function LayoutContent() {
         <Outlet />
       </Suspense>
     </main>
-    {pathname !== '/' && <SiteFooter />}
+    <SiteFooter />
   </div>
 }
 
