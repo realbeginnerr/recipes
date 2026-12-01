@@ -20,12 +20,11 @@ it('recalculates macros and unit amounts from the typed grams', () => {
   const input = screen.getByRole('spinbutton', { name: '재료 01 g' })
   fireEvent.focus(input)
   fireEvent.change(input, { target: { value: '250' } })
-  expect(cells('재료 01').slice(2, 3)).toEqual(['25'])
-  expect(cells('재료 01').slice(-3)).toEqual(['50', '25', '12.5'])
+  expect(cells('재료 01').slice(2, 6)).toEqual(['50', '25', '12.5', '25'])
   fireEvent.change(input, { target: { value: '' } })
-  expect(cells('재료 01').slice(-3)).toEqual(['0', '0', '0'])
+  expect(cells('재료 01').slice(2, 5)).toEqual(['0', '0', '0'])
   fireEvent.blur(input)
-  expect(cells('재료 01').slice(-3)).toEqual(['20', '10', '5'])
+  expect(cells('재료 01').slice(2, 5)).toEqual(['20', '10', '5'])
 })
 
 it('shows 20 rows per page and returns to the first page when the list changes', () => {

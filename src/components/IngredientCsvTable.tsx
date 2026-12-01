@@ -49,7 +49,7 @@ export function IngredientCsvTable({ ingredients }: { ingredients: FirestoreIngr
     return {
       ingredient,
       name: getIngredientDisplayName(ingredient, ko ? 'ko' : 'en'),
-      values: [grams, quantity(ingredient.gramsPerTbsp), quantity(ingredient.gramsPerTsp), quantity(ingredient.gramsPerCup), quantity(ingredient.gramsPerEach), quantity(ingredient.gramsPerCan ?? ingredient.gramsPerPack), ingredient.carbs, ingredient.protein, ingredient.fat],
+      values: [grams, ingredient.carbs, ingredient.protein, ingredient.fat, quantity(ingredient.gramsPerTbsp), quantity(ingredient.gramsPerTsp), quantity(ingredient.gramsPerCup), quantity(ingredient.gramsPerEach), quantity(ingredient.gramsPerCan ?? ingredient.gramsPerPack)],
     }
   }).sort((a, b) => {
     let comparison: number
@@ -75,8 +75,8 @@ export function IngredientCsvTable({ ingredients }: { ingredients: FirestoreIngr
     root.current?.scrollIntoView?.({ block: 'start' })
   }
   const headings = ko
-    ? ['재료명', 'g', 'T', 't', 'cup', '개, 장', '병, 캔, 팩', '탄수화물(g)', '단백질(g)', '지방(g)']
-    : ['Ingredient', 'g', 'T', 't', 'cup', 'Pieces, sheets', 'Bottles, cans, packs', 'Carbs (g)', 'Prot. (g)', 'Fat (g)']
+    ? ['재료명', 'g', '탄수화물(g)', '단백질(g)', '지방(g)', 'T', 't', 'cup', '개, 장', '병, 캔, 팩']
+    : ['Ingredient', 'g', 'Carbs (g)', 'Prot. (g)', 'Fat (g)', 'T', 't', 'cup', 'Pieces, sheets', 'Bottles, cans, packs']
   return <div ref={root} className="ingredient-csv">
     <div className="table-container table-container--sticky-header ingredient-csv-table">
       <Table className="data-table" data-ingredient-fill="">
