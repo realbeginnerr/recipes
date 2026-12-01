@@ -10,7 +10,7 @@
 .service-page a:focus-visible { outline: 3px solid #4AA660; outline-offset: 6px; }
 .story-hero { position: relative; min-height: 90svh; display: flex; align-items: center; justify-content: center; overflow: hidden; background-color: #391A0A; background-size: cover; background-position: center; background-repeat: no-repeat; }
 .story-hero::before { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / 56%); pointer-events: none; }
-.story-hero-content { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; width: 100%; max-width: 1584px; min-width: 0; margin: 0 auto; padding: clamp(64px, 10vw, 120px) 16px; text-align: left; }
+.story-hero-content { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; width: 100%; max-width: 1584px; min-width: 0; margin: 0 auto; padding: clamp(64px, 10vw, 120px) 16px; text-align: center; }
 .story-hero-content > * { grid-column: 1 / -1; min-width: 0; }
 @media (min-width: 672px) { .story-hero-content { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 @media (min-width: 1056px) { .story-hero-content { grid-template-columns: repeat(16, minmax(0, 1fr)); } }
