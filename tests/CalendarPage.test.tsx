@@ -90,3 +90,17 @@ it('distinguishes a failed load from a day with no records and supports retry', 
   expect(screen.queryByRole('alert')).toBeNull()
   expect(screen.getByText('아직 요리 기록이 없어요.')).toBeTruthy()
 })
+
+it('puts the name on the day-cell photo and drops the photo area when it cannot load', async () => {
+  vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T01:00:00Z'))
+  const recipe = { id: 'photo', name: 'Photo', nameKo: 'photo dish', imageUrl: 'https://example.com/photo.jpg', items: [], cookedDates: ['2026-11-10'] }
+  vi.mocked(loadRecipesFromFirestore).mockResolvedValueOnce([recipe] as never)
+  await showCalendar()
+  const cell = screen.getByRole('button', { name: /2026.* 11.* 10/ }).closest('td')!
+  const link = within(cell).getByRole('link', { name: 'photo dish' })
+  expect(link.className).toBe('has-photo')
+  fireEvent.error(link.querySelector('img')!)
+  expect(link.querySelector('.calendar-recipe-thumbnail')).toBeNull()
+  expect(link.className).toBe('')
+  expect(link.textContent).toBe('photo dish')
+})

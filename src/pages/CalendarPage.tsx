@@ -15,13 +15,16 @@ import { Button } from '../components/ui/button'
 import { calendarDateKey, calendarMonthDays, calendarToday, shiftCalendarMonth } from '../utils/calendar'
 import './CalendarPage.css'
 
-function CalendarRecipeLink({ recipe }: { recipe: Recipe }) {
+function CalendarRecipeLink({ recipe, inDayCell = false }: { recipe: Recipe; inDayCell?: boolean }) {
   const { language } = useLanguage()
   const name = getRecipeDisplayName(recipe, language)
   const image = resolveRecipeImage(recipe)
-  return <Link to={`/recipe/${encodeURIComponent(recipe.id)}`} title={name}>
-    {image && <span className="calendar-recipe-thumbnail"><FoodImage src={image} alt="" /></span>}
-    <span className="calendar-recipe-name">{name}</span>
+  const [failedImage, setFailedImage] = useState<string>()
+  // A day cell shows only the name when its photo cannot be loaded.
+  const showPhoto = !!image && !(inDayCell && image === failedImage)
+  return <Link to={`/recipe/${encodeURIComponent(recipe.id)}`} title={name} className={showPhoto ? 'has-photo' : undefined}>
+    {showPhoto && <span className="calendar-recipe-thumbnail"><FoodImage src={image} alt="" onError={() => setFailedImage(image)} /></span>}
+    <span className="calendar-recipe-name"><span className="calendar-recipe-name-text">{name}</span></span>
   </Link>
 }
 
@@ -90,7 +93,7 @@ export function CalendarPage() {
               onClick={() => { setSelected(key); if (!currentMonth) setMonth(shiftCalendarMonth(date, 0)) }}>
               <span className={`calendar-day-number${key === todayKey ? ' is-today' : ''}`}>{date.getUTCDate()}</span>
             </button>
-            {!!entries.length && <ul className="calendar-day-recipes">{entries.slice(0, 3).map(recipe => <li key={recipe.id}><CalendarRecipeLink recipe={recipe} /></li>)}</ul>}
+            {!!entries.length && <ul className="calendar-day-recipes">{entries.slice(0, 3).map(recipe => <li key={recipe.id}><CalendarRecipeLink recipe={recipe} inDayCell /></li>)}</ul>}
             {entries.length > 3 && <button type="button" className="calendar-more" aria-label={ko ? `${fullDate(date)} 요리 ${entries.length}개 모두 보기` : `Show all ${entries.length} recipes for ${fullDate(date)}`} onClick={() => { setSelected(key); if (!currentMonth) setMonth(shiftCalendarMonth(date, 0)) }}>{ko ? `+${entries.length - 3}개 더 보기` : `+${entries.length - 3} more`}</button>}
           </td>
         })}</tr>)}</tbody>
