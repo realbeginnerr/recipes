@@ -44,9 +44,10 @@ function expectEnglish(main: HTMLElement) {
 
 it('shows the current recipe feature introduction in English and returns to the Korean original', () => {
   const { main } = show(<AboutPage />)
-  expect(screen.getByRole('heading', { name: '인스타그램 레시피 보고 요리하다가 계산기 꺼낸 적 있다면?' })).toBeDefined()
+  // 히어로 제목에는 의미 단위 줄바꿈(줄바꿈·고정 공백)이 들어 있다.
+  expect(screen.getByRole('heading', { name: /^인스타그램\s+레시피\s+보고\s+요리하다가\s+계산기\s+꺼낸\s+적\s+있다면\?$/ })).toBeDefined()
   english()
-  expect(screen.getByRole('heading', { name: 'What if you have a different amount of an ingredient than the recipe calls for?' })).toBeDefined()
+  expect(screen.getByRole('heading', { name: /^What\s+if\s+you\s+have\s+a\s+different\s+amount\s+of\s+an\s+ingredient\s+than\s+the\s+recipe\s+calls\s+for\?$/ })).toBeDefined()
   expect(screen.getByRole('heading', { name: 'Where was I in the recipe?' })).toBeDefined()
   expect(main.textContent).not.toContain('Your wounds')
   expectEnglish(main)

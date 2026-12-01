@@ -3,7 +3,7 @@ export const aboutCopy = {
   "ko": {
     "eyebrow": "T's Recipe",
     "heroFirst": "",
-    "heroLast": "인스타그램 레시피 보고 요리하다가 계산기 꺼낸 적 있다면?",
+    "heroLast": "인스타그램\u00a0레시피\u00a0보고 요리하다가\n계산기\u00a0꺼낸\u00a0적\u00a0있다면?",
     "introFirst": "메인재료의 양을 바꿔도, 나머지 재료들의 비율을 맞춰 자동계산해주는 계산기",
     "introLast": "",
     "tableAlt": "밥상",
@@ -27,7 +27,7 @@ export const aboutCopy = {
   "en": {
     "eyebrow": "T's Recipe",
     "heroFirst": "",
-    "heroLast": "What if you have a different amount of an ingredient than the recipe calls for?",
+    "heroLast": "What if you have a\u00a0different amount\nof an\u00a0ingredient than the\u00a0recipe calls\u00a0for?",
     "introFirst": "When you increase (or decrease) the amount of one ingredient, the amounts of all other ingredients automatically increase (or decrease) in the same proportion.",
     "introLast": "",
     "tableAlt": "A dining table",
