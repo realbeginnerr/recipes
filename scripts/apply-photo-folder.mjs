@@ -13,8 +13,8 @@ const source = new URL('../레시피사진/', import.meta.url)
 const folder = new URL('../public/images/recipes/photos/', import.meta.url)
 const planFile = new URL('./photo-folder-plan.json', import.meta.url)
 const isDead = url => /daumcdn\.net|kakaocdn\.net/.test(url)
-// File in 레시피사진 → recipe nameKo, confirmed by hand.
-const pairs = {
+// File in 레시피사진 → recipe nameKo, confirmed by hand. Run 1 (12-06): missing or dead photos.
+const fillPairs = {
   '261025_쭈꾸미볶음 (5).png': '쭈꾸미 볶음',
   '261026_고추장오이무침.png': '고추장 오이 무침',
   '261108 배추김치.png': '배추 김치',
@@ -26,6 +26,29 @@ const pairs = {
   '261013_무전.jpg': '무전',
   '261029_푸팟퐁커리 (1).png': '푸팟퐁 카레',
 }
+// Run 2 (12-06, 대표님 지시): replace the working main photo with the folder photo.
+const replacePairs = {
+  '251208 김치 만두 (1).png': '김치만두',
+  '260615_피자 (3).png': '피자',
+  '260710_단팥빵.jpg': '단팥빵',
+  '261009 jjajang (8).png': '짜장밥',
+  '261009 샐러드 salad (1).png': '샐러드',
+  '261025_식빵 (5).png': '식빵',
+  '261025_프렌치토스트.png': '프렌치 토스트',
+  '261026 어묵 꼬마김밥.png': '어묵 꼬마김밥',
+  '261027_얼그레이 스콘 (1).png': '얼그레이 스콘',
+  '261031 게살고로케 (1).png': '저지방 떠먹는 게살 고로케',
+  '261031 소불고기 (3).png': '소불고기',
+  '261101 감자탕.png': '순살 감자탕',
+  '261101 양배추 라페 샐러드.png': '양배추 라페',
+  '261102 겉절이 얼갈이.png': '겉절이',
+  '261108 무생채.png': '무생채',
+  '261109 밤식빵.png': '밤식빵',
+  '261116 두부 드레싱 소스.png': '두부 드레싱 소스',
+  '261126 애플파이.png': '애플 파이',
+}
+const replaceMode = process.argv.includes('--replace')
+const pairs = replaceMode ? replacePairs : fillPairs
 
 const recipes = await loadRecipes()
 const byName = name => { const found = recipes.filter(recipe => recipe.nameKo === name); if (found.length !== 1) throw new Error(`Expected one recipe named ${name}, found ${found.length}`); return found[0] }
@@ -56,13 +79,23 @@ if (process.argv.includes('--save')) {
   for (const { recipe, path, name } of targets) {
     const fields = recipe.document.fields
     const changed = {}
-    const swap = value => {
+    const swap = value => { // unused in replace mode
       if (Array.isArray(value)) return value.map(swap)
       if (!value || typeof value !== 'object') return value
       if (typeof value.stringValue === 'string' && isDead(value.stringValue)) return { stringValue: path }
       return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, swap(child)]))
     }
-    for (const [key, value] of Object.entries(fields)) if (JSON.stringify(value).match(/daumcdn\.net|kakaocdn\.net/)) changed[key] = swap(value)
+    // Replace mode swaps the current main photo address wherever it appears (imageUrl and images[].url).
+    const main = fields.imageUrl?.stringValue
+    const target = replaceMode ? value => value === main : isDead
+    const swapIn = value => {
+      if (Array.isArray(value)) return value.map(swapIn)
+      if (!value || typeof value !== 'object') return value
+      if (typeof value.stringValue === 'string' && target(value.stringValue)) return { stringValue: path }
+      return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, swapIn(child)]))
+    }
+    if (replaceMode && !main) throw new Error(`${name} has no main photo to replace`)
+    for (const [key, value] of Object.entries(fields)) if (JSON.stringify(swapIn(value)) !== JSON.stringify(value)) changed[key] = swapIn(value)
     if (!Object.keys(changed).length) {
       if (recipe.images.length) throw new Error(`${name} already has a working photo`)
       changed.imageUrl = { stringValue: path }
