@@ -38,7 +38,7 @@ export function ShopPage() {
     .filter(product => `${translateContent(product.productName, language)} ${product.productName} ${product.brandName ?? ''}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
     .sort((a, b) => sort.startsWith('alpha') ? translateContent(a.productName, language).localeCompare(translateContent(b.productName, language), language) * (sort === 'alpha-asc' ? 1 : -1) : (a.updatedAt - b.updatedAt) * (sort === 'date-asc' ? 1 : -1)), [products, category, search, sort, language])
   return <section className="recipe-catalog recipe-list-catalog shop-catalog" lang={language}>
-    <PageIntro title={copy("나중에 사려고 찜해둔 것들")} description="" backgroundImage={`${import.meta.env.BASE_URL}images/service/tea-header.png`} />
+    <PageIntro title={copy("나중에 사려고 찜해둔 것들")} description="" backgroundImage={`${import.meta.env.BASE_URL}images/service/tea-header.webp`} />
     <CatalogToolbar>
       <CategoryFilter label={ko ? '상품 분류' : 'Product categories'} value={category} options={categories.map(value => ({ value, label: ko ? value : ({ 전체: 'All', 그릇: 'Tableware', 수저: 'Cutlery', 매트: 'Placemats', 기타: 'Other' })[value] }))} onValueChange={setCategory} />
       <SearchField label={ko ? '상품 검색' : 'Search products'} value={search} onValueChange={setSearch} />

@@ -70,7 +70,7 @@ export function CalendarPage() {
   const weekdays = ko ? ['일', '월', '화', '수', '목', '금', '토'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   function goToday() { const value = calendarToday(); setToday(value); setMonth(shiftCalendarMonth(value, 0)); setSelected(calendarDateKey(value)) }
   return <div className="calendar-page" lang={language}>
-    <PageIntro title={ko ? '캘린더' : 'Calendar'} description="" backgroundImage={`${import.meta.env.BASE_URL}images/service/04.jpg`} />
+    <PageIntro title={ko ? '캘린더' : 'Calendar'} description="" backgroundImage={`${import.meta.env.BASE_URL}images/service/04.webp`} />
     <div className="calendar-container calendar-content">
       <div className="calendar-toolbar">
         <h2 id="calendar-month" aria-live="polite">{monthLabel}</h2>

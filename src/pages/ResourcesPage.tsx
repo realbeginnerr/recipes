@@ -68,7 +68,7 @@ export function ResourcesPage() {
   }
   const date = (value: number) => new Intl.DateTimeFormat(ko ? 'ko-KR' : 'en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value)
   return <div className="resources-page">
-    <PageIntro title={ko ? '자료실' : 'Resources'} description="" backgroundImage={`${import.meta.env.BASE_URL}images/service/04.jpg`} />
+    <PageIntro title={ko ? '자료실' : 'Resources'} description="" backgroundImage={`${import.meta.env.BASE_URL}images/service/04.webp`} />
     <div className="catalog-container resources-content">
 
       {error && <p role="alert" className="resources-error">{error}</p>}

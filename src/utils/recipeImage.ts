@@ -11,8 +11,8 @@ const placeholderRecipes = new Set([
 ].map(name => name.replace(/\s+/g, '')))
 
 const localImageMap: Record<string, string> = {
-  '고추바사삭': `${base}images/ingredients/고추바사삭.jpg`,
-  '칠리콘카르네': `${base}images/ingredients/칠리콘카르네.jpg`,
+  '고추바사삭': `${base}images/ingredients/고추바사삭.webp`,
+  '칠리콘카르네': `${base}images/ingredients/칠리콘카르네.webp`,
 }
 
 export function resolveRecipeImage(recipe: Recipe): string {
