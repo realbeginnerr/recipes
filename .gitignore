@@ -30,3 +30,6 @@ dist-ssr
 
 # Generated import helpers
 scripts/.cache/
+
+# Original photos dropped in for compression; only the WebP copies in public/images are published
+/레시피사진/
