@@ -60,7 +60,7 @@ IA의 To-Be 문서는 제안 자료이며 본 PRD의 현재 기능과 구분한�
 
 | ID | 기능 | 현재 동작 및 확인 기준 | 주요 근거 |
 | --- | --- | --- | --- |
-| HOME-01 | 서비스 이야기 | 홈에서 개인적 배경과 기록의 목적을 읽고 레시피 목록으로 이동한다. | `src/pages/AboutPage.tsx`, `src/i18n/about.ts` |
+| HOME-01 | 서비스 이야기 | About(`/about`, 예전 홈)에서 개인적 배경과 기록의 목적을 읽고 레시피 목록으로 이동한다. | `src/pages/AboutPage.tsx`, `src/i18n/about.ts` |
 | REC-01 | 레시피 탐색 | 이름·재료 검색, 카테고리·식재료 조건, 날짜·이름 정렬로 목록을 좁힌다. 초기 목록 이후 자동 추가와 더보기로 탐색한다. 검색어와 식재료 조건은 URL에 반영한다. | `src/pages/RecipePage.tsx` |
 | REC-02 | 레시피 상세 | 재료, 영양, 분할 수, 저장된 메모·원본 링크와 사진을 조회한다. 모바일에서는 사진 확대와 이미지 이동을 지원한다. | `src/pages/RecipeDetailPage.tsx` |
 | REC-03 | 영양 재계산 | 양 변경 시 영양을 다시 계산한다. 환산 가능한 단위로 바꿀 때 실질 중량을 유지하도록 수량을 환산한다. 전체 재료 합계와 한 끼 합계를 구분한다. | `src/utils/nutrition.ts`, `src/pages/RecipeDetailPage.tsx` |

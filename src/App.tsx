@@ -26,7 +26,8 @@ export function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<AboutPage />} />
+        {/* The site opens on the recipe list; the service story lives at /about (2026-12-06). */}
+        <Route index element={<Navigate to="/recipes" replace />} />
         <Route path="admin" element={<AddPagePasswordGate key="admin"><AdminPage /></AddPagePasswordGate>} />
         <Route path="recipes" element={<RecipePage key="recipes" />} />
         <Route path="blending-tea" element={<ShopPage />} />
@@ -36,7 +37,7 @@ export function App() {
         <Route path="shop-settings" element={<AddPagePasswordGate key="shop-settings"><ShopSettingsPage /></AddPagePasswordGate>} />
         <Route path="recipe-roulette" element={<RecipeRoulettePage />} />
         <Route path="eating-out" element={<EatingOutPage />} />
-        <Route path="about" element={<Navigate to="/" replace />} />
+        <Route path="about" element={<AboutPage />} />
         <Route path="add-recipe" element={<AddPagePasswordGate key="add-recipe"><AddRecipePage /></AddPagePasswordGate>} />
         <Route path="ingredients" element={<IngredientsPage />} />
         <Route path="resources" element={<ResourcesPage />} />
