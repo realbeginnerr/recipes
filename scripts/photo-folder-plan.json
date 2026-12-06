@@ -1,128 +1,16 @@
 [
   {
-    "file": "251208 김치 만두 (1).png",
-    "name": "김치만두",
-    "id": "20KSkI1Z25qa5jxNzFnV",
-    "path": "/recipes/images/recipes/photos/20KSkI1Z25qa5jxNzFnV-ba0430c6.webp",
-    "kb": 181
+    "file": "261201 크림뇨끼파스타 (2).png",
+    "name": "크림 파스타",
+    "id": "XV65OZqMUbbV8KqEH4nT",
+    "path": "/recipes/images/recipes/photos/XV65OZqMUbbV8KqEH4nT-a39c06ab.webp",
+    "kb": 69
   },
   {
-    "file": "260615_피자 (3).png",
-    "name": "피자",
-    "id": "1FDSARLDL2kseaFzNUB6",
-    "path": "/recipes/images/recipes/photos/1FDSARLDL2kseaFzNUB6-7f151616.webp",
-    "kb": 231
-  },
-  {
-    "file": "260710_단팥빵.jpg",
-    "name": "단팥빵",
-    "id": "hXNF3PD6BXb1ySkxUhxM",
-    "path": "/recipes/images/recipes/photos/hXNF3PD6BXb1ySkxUhxM-1aabf176.webp",
-    "kb": 384
-  },
-  {
-    "file": "261009 jjajang (8).png",
-    "name": "짜장밥",
-    "id": "jjajang-bap",
-    "path": "/recipes/images/recipes/photos/jjajang-bap-2d2a8b59.webp",
-    "kb": 250
-  },
-  {
-    "file": "261009 샐러드 salad (1).png",
-    "name": "샐러드",
-    "id": "YOJWtYzavt2AgaYSVQII",
-    "path": "/recipes/images/recipes/photos/YOJWtYzavt2AgaYSVQII-8a50cb25.webp",
-    "kb": 165
-  },
-  {
-    "file": "261025_식빵 (5).png",
-    "name": "식빵",
-    "id": "KIVd4vH3lJ1UfuxbQMFl",
-    "path": "/recipes/images/recipes/photos/KIVd4vH3lJ1UfuxbQMFl-20bfa574.webp",
-    "kb": 64
-  },
-  {
-    "file": "261025_프렌치토스트.png",
-    "name": "프렌치 토스트",
-    "id": "1OpJEV9Hv8c4YkZJxOum",
-    "path": "/recipes/images/recipes/photos/1OpJEV9Hv8c4YkZJxOum-89ac5f6a.webp",
-    "kb": 239
-  },
-  {
-    "file": "261026 어묵 꼬마김밥.png",
-    "name": "어묵 꼬마김밥",
-    "id": "Gs6yZXBJkW8OBsVgkuDS",
-    "path": "/recipes/images/recipes/photos/Gs6yZXBJkW8OBsVgkuDS-6ba320d5.webp",
-    "kb": 97
-  },
-  {
-    "file": "261027_얼그레이 스콘 (1).png",
-    "name": "얼그레이 스콘",
-    "id": "SIiGeMzqHt4fQYuU9aZ3",
-    "path": "/recipes/images/recipes/photos/SIiGeMzqHt4fQYuU9aZ3-921ce925.webp",
-    "kb": 106
-  },
-  {
-    "file": "261031 게살고로케 (1).png",
-    "name": "저지방 떠먹는 게살 고로케",
-    "id": "OUKeEqmXBoaMc5kGFrRt",
-    "path": "/recipes/images/recipes/photos/OUKeEqmXBoaMc5kGFrRt-9e19f5c9.webp",
-    "kb": 152
-  },
-  {
-    "file": "261031 소불고기 (3).png",
-    "name": "소불고기",
-    "id": "J2JFfYah1FlJ0ifl3jrm",
-    "path": "/recipes/images/recipes/photos/J2JFfYah1FlJ0ifl3jrm-b2ae5d44.webp",
-    "kb": 129
-  },
-  {
-    "file": "261101 감자탕.png",
-    "name": "순살 감자탕",
-    "id": "n2ayvK9wY5k2WiQG9UQ7",
-    "path": "/recipes/images/recipes/photos/n2ayvK9wY5k2WiQG9UQ7-e53a9431.webp",
-    "kb": 102
-  },
-  {
-    "file": "261101 양배추 라페 샐러드.png",
-    "name": "양배추 라페",
-    "id": "zvt6IjiTM3Dh9hD86bKq",
-    "path": "/recipes/images/recipes/photos/zvt6IjiTM3Dh9hD86bKq-16dd76c3.webp",
-    "kb": 93
-  },
-  {
-    "file": "261102 겉절이 얼갈이.png",
-    "name": "겉절이",
-    "id": "8AXPnOSej4uJpQvrdZbb",
-    "path": "/recipes/images/recipes/photos/8AXPnOSej4uJpQvrdZbb-7d94d2ae.webp",
-    "kb": 164
-  },
-  {
-    "file": "261108 무생채.png",
-    "name": "무생채",
-    "id": "axQzZvNn3Mv3V4h02e5X",
-    "path": "/recipes/images/recipes/photos/axQzZvNn3Mv3V4h02e5X-1dd16dd1.webp",
-    "kb": 186
-  },
-  {
-    "file": "261109 밤식빵.png",
-    "name": "밤식빵",
-    "id": "mqQV4nCQZKPz8SJWIbqG",
-    "path": "/recipes/images/recipes/photos/mqQV4nCQZKPz8SJWIbqG-58462657.webp",
-    "kb": 169
-  },
-  {
-    "file": "261116 두부 드레싱 소스.png",
-    "name": "두부 드레싱 소스",
-    "id": "Qx4MDj5bK5vQvbi63ojy",
-    "path": "/recipes/images/recipes/photos/Qx4MDj5bK5vQvbi63ojy-79be258a.webp",
-    "kb": 94
-  },
-  {
-    "file": "261126 애플파이.png",
-    "name": "애플 파이",
-    "id": "Ww0TlTdJOtPTitdMUv4x",
-    "path": "/recipes/images/recipes/photos/Ww0TlTdJOtPTitdMUv4x-72eb52e4.webp",
-    "kb": 317
+    "file": "261206_닭윙 닭봉 치킨.png",
+    "name": "닭윙 닭봉 치킨",
+    "id": "slgWsJu9TsshTcr9itKx",
+    "path": "/recipes/images/recipes/photos/slgWsJu9TsshTcr9itKx-ae6f9895.webp",
+    "kb": 67
   }
 ]

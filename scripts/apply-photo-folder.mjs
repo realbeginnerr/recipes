@@ -47,8 +47,13 @@ const replacePairs = {
   '261116 두부 드레싱 소스.png': '두부 드레싱 소스',
   '261126 애플파이.png': '애플 파이',
 }
+// Run 3 (12-06): recipes that had no photo yet.
+const fillPairs3 = {
+  '261201 크림뇨끼파스타 (2).png': '크림 파스타',
+  '261206_닭윙 닭봉 치킨.png': '닭윙 닭봉 치킨',
+}
 const replaceMode = process.argv.includes('--replace')
-const pairs = replaceMode ? replacePairs : fillPairs
+const pairs = replaceMode ? replacePairs : process.argv.includes('--run3') ? fillPairs3 : fillPairs
 
 const recipes = await loadRecipes()
 const byName = name => { const found = recipes.filter(recipe => recipe.nameKo === name); if (found.length !== 1) throw new Error(`Expected one recipe named ${name}, found ${found.length}`); return found[0] }
