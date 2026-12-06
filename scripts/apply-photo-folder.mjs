@@ -1,0 +1,75 @@
+// Puts photos from 레시피사진/ onto recipes whose photo is missing or a dead Tistory address.
+//   --save   compress listed files to WebP under public/images/recipes/photos/ and write the plan
+//   --apply  after deploy: check each live file, back up, then replace the dead address or set imageUrl
+import { backupFile } from './work-paths.mjs'
+import { loadRecipes } from './match-photo-folder.mjs'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+
+const base = 'https://firestore.googleapis.com/v1/projects/recipes-5a663/databases/(default)/documents'
+const token = execFileSync('gcloud.cmd', ['auth', 'print-access-token'], { encoding: 'utf8', shell: true }).trim()
+const source = new URL('../레시피사진/', import.meta.url)
+const folder = new URL('../public/images/recipes/photos/', import.meta.url)
+const planFile = new URL('./photo-folder-plan.json', import.meta.url)
+const isDead = url => /daumcdn\.net|kakaocdn\.net/.test(url)
+// File in 레시피사진 → recipe nameKo, confirmed by hand.
+const pairs = {
+  '261025_쭈꾸미볶음 (5).png': '쭈꾸미 볶음',
+  '261026_고추장오이무침.png': '고추장 오이 무침',
+  '261108 배추김치.png': '배추 김치',
+  '261109 닭갈비.png': '닭갈비',
+  '2611219 떡갈비.png': '떡갈비',
+  '261124 고추 바사삭 치킨.png': '고추 바사삭 치킨',
+  '261009 soybeansoup (2).png': '된장찌개',
+  '261121 단팥앙금 밤.png': '팥앙금 + 밤',
+  '261013_무전.jpg': '무전',
+  '261029_푸팟퐁커리 (1).png': '푸팟퐁 카레',
+}
+
+const recipes = await loadRecipes()
+const byName = name => { const found = recipes.filter(recipe => recipe.nameKo === name); if (found.length !== 1) throw new Error(`Expected one recipe named ${name}, found ${found.length}`); return found[0] }
+
+if (process.argv.includes('--save')) {
+  const { default: sharp } = await import('sharp')
+  mkdirSync(folder, { recursive: true })
+  const plan = []
+  for (const [file, name] of Object.entries(pairs)) {
+    const recipe = byName(name)
+    const webp = await sharp(readFileSync(new URL(file, source))).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer()
+    const output = `${recipe.id}-${createHash('sha1').update(webp).digest('hex').slice(0, 8)}.webp`
+    writeFileSync(new URL(output, folder), webp)
+    plan.push({ file, name, id: recipe.id, path: `/recipes/images/recipes/photos/${output}`, kb: Math.round(webp.length / 1024) })
+  }
+  writeFileSync(planFile, JSON.stringify(plan, null, 2))
+  console.table(plan.map(({ name, kb }) => ({ name, kb })))
+} else if (process.argv.includes('--apply')) {
+  const plan = JSON.parse(readFileSync(planFile, 'utf8'))
+  for (const { path } of plan) {
+    const response = await fetch(`https://realbeginnerr.github.io${path}`)
+    if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) throw new Error(`Not deployed yet: ${path}`)
+  }
+  const targets = plan.map(entry => ({ ...entry, recipe: byName(entry.name) }))
+  const backup = backupFile('photo-folder')
+  writeFileSync(backup, JSON.stringify(targets.map(target => target.recipe.document), null, 2))
+  console.log(`Backup: ${backup.pathname}`)
+  for (const { recipe, path, name } of targets) {
+    const fields = recipe.document.fields
+    const changed = {}
+    const swap = value => {
+      if (Array.isArray(value)) return value.map(swap)
+      if (!value || typeof value !== 'object') return value
+      if (typeof value.stringValue === 'string' && isDead(value.stringValue)) return { stringValue: path }
+      return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, swap(child)]))
+    }
+    for (const [key, value] of Object.entries(fields)) if (JSON.stringify(value).match(/daumcdn\.net|kakaocdn\.net/)) changed[key] = swap(value)
+    if (!Object.keys(changed).length) {
+      if (recipe.images.length) throw new Error(`${name} already has a working photo`)
+      changed.imageUrl = { stringValue: path }
+    }
+    const mask = Object.keys(changed).map(key => `updateMask.fieldPaths=${encodeURIComponent(key)}`).join('&')
+    const response = await fetch(`${base}/recipes/${recipe.id}?${mask}&currentDocument.updateTime=${encodeURIComponent(recipe.document.updateTime)}`, { method: 'PATCH', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: changed }) })
+    if (!response.ok) throw new Error(`${name}: ${response.status} ${await response.text()}`)
+    console.log(`Updated ${name}: ${Object.keys(changed).join(', ')}`)
+  }
+}
