@@ -15,6 +15,7 @@ import type { RecipeProductTag } from '../types/shoppable'
 import { CookingGroupOrderEditor } from './CookingGroupOrderEditor'
 import { cookingGroupOrder } from '../utils/recipeCookingGroups'
 import { recipeCookingDates, recipeCookingHistory } from '../utils/recipeCookingDates'
+import { defaultRecipeAmount } from '../utils/recipeDefaults'
 import { MEAL_TARGET as recommended, MEAL_TARGET_KCAL } from '../constants/nutrition'
 import { RecipeImagesEditor, recipeImageDrafts, type ImageDraft } from './RecipeImagesEditor'
 import { useState, useRef } from 'react'
@@ -434,9 +435,10 @@ export function RecipeTable({
   function handleAddIngredient(ingredientId: string) {
     const ing = ingredientById.get(ingredientId)
     if (!ing) return
+    const start = defaultRecipeAmount(ing)
     setEditItems((prev) => [
       ...prev,
-      { ingredientId, defaultAmount: 100, defaultUnit: ing.allowedUnits[0] },
+      { ingredientId, defaultAmount: start.amount, defaultUnit: start.unit },
     ])
     setNewlyAddedIds((prev) => new Set([...prev, ingredientId]))
   }
@@ -464,7 +466,8 @@ export function RecipeTable({
   function handleAddSideIngredient(ingredientId: string) {
     const ing = ingredientById.get(ingredientId)
     if (!ing) return
-    setEditSideItems((prev) => [...prev, { ingredientId, defaultAmount: 100, defaultUnit: ing.allowedUnits[0] }])
+    const start = defaultRecipeAmount(ing)
+    setEditSideItems((prev) => [...prev, { ingredientId, defaultAmount: start.amount, defaultUnit: start.unit }])
   }
 
   function handleSideAmountChange(index: number, value: string) {
