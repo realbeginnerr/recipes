@@ -56,8 +56,13 @@ const fillPairs3 = {
 const fillPairs4 = {
   '261206 고등어 김치찜 (1).png': '고등어 김치찜',
 }
+// Run 5 (12-09): 새로 등록한 레시피 사진.
+const fillPairs5 = {
+  '261209_김치부침개.png': '김치전',
+  '261209_두부강된장.png': '두부 강된장',
+}
 const replaceMode = process.argv.includes('--replace')
-const pairs = replaceMode ? replacePairs : process.argv.includes('--run4') ? fillPairs4 : process.argv.includes('--run3') ? fillPairs3 : fillPairs
+const pairs = replaceMode ? replacePairs : process.argv.includes('--run5') ? fillPairs5 : process.argv.includes('--run4') ? fillPairs4 : process.argv.includes('--run3') ? fillPairs3 : fillPairs
 
 const recipes = await loadRecipes()
 const byName = name => { const found = recipes.filter(recipe => recipe.nameKo === name); if (found.length !== 1) throw new Error(`Expected one recipe named ${name}, found ${found.length}`); return found[0] }
