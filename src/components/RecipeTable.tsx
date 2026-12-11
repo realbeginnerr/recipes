@@ -1315,11 +1315,6 @@ export function RecipeTable({
         onClose={() => setReplaceTargetIndex(null)}
         onIngredientSelect={(ingredient) => handleReplaceIngredient(ingredient.id)}
         title={language === 'ko' ? '식재료 교체하기' : 'Replace Ingredient'}
-        existingIngredientIds={new Set(
-          (replaceSide ? editSideItems : editItems)
-            .filter((_, i) => i !== replaceTargetIndex)
-            .map((i) => i.ingredientId)
-        )}
       />
 
       <Modal

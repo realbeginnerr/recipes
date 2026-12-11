@@ -20,7 +20,6 @@ type IngredientSearchModalProps = {
   isOpen: boolean
   onClose: () => void
   onIngredientSelect: (ingredient: Ingredient) => void
-  existingIngredientIds?: Set<string>
   multiSelect?: boolean
   countSelection?: boolean
   title?: string
@@ -30,14 +29,12 @@ export function IngredientSearchModal({
   isOpen,
   onClose,
   onIngredientSelect,
-  existingIngredientIds = new Set(),
   multiSelect = false,
   countSelection = false,
   title,
 }: IngredientSearchModalProps) {
   const { language, t } = useLanguage()
   const [searchQuery, setSearchQuery] = useState('')
-  const [duplicateError, setDuplicateError] = useState('')
   const [selectedCounts, setSelectedCounts] = useState<Map<string, number>>(new Map())
   const [tab, setTab] = useState<'all' | 'favorites'>('all')
   const [favorites, setFavorites] = useState<Set<string>>(loadFavoriteIngredientIds)
@@ -80,7 +77,6 @@ export function IngredientSearchModal({
 
   function handleClose() {
     setSearchQuery('')
-    setDuplicateError('')
     setSelectedCounts(new Map())
     onClose()
   }
@@ -93,21 +89,13 @@ export function IngredientSearchModal({
     handleClose()
   }
 
+  // 같은 식재료를 여러 줄에 쓸 수 있다(반죽·필링 등). 이미 있는 재료도 선택을 막지 않는다.
   function handleSingleClick(ingredient: Ingredient) {
-    if (existingIngredientIds.has(ingredient.id)) {
-      setDuplicateError(language === 'ko' ? '이미 추가된 식재료입니다.' : 'Already added.')
-      return
-    }
     onIngredientSelect(ingredient)
     handleClose()
   }
 
   function handleToggle(ingredient: Ingredient) {
-    if (existingIngredientIds.has(ingredient.id)) {
-      setDuplicateError(language === 'ko' ? '이미 추가된 식재료입니다.' : 'Already added.')
-      return
-    }
-    setDuplicateError('')
     setSelectedCounts((prev) => {
       const next = new Map(prev)
       if (next.has(ingredient.id)) next.delete(ingredient.id)
@@ -152,14 +140,11 @@ export function IngredientSearchModal({
             type="search"
             aria-label={language === 'ko' ? '식재료 검색' : 'Search ingredients'}
             value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); setDuplicateError('') }}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={language === 'ko' ? '식재료 검색...' : 'Search ingredients...'}
             className="mb-2"
             autoFocus
           />
-          {duplicateError && (
-            <p className="text-sm text-destructive mb-2">{duplicateError}</p>
-          )}
         </div>
 
         <ScrollArea className="flex-1 px-6 min-h-0">
@@ -193,7 +178,6 @@ export function IngredientSearchModal({
               {visibleIngredients.map((ingredient) => {
                 const count = selectedCounts.get(ingredient.id) ?? 0
                 const isSelected = count > 0
-                const isExisting = existingIngredientIds.has(ingredient.id)
                 const isFav = favorites.has(ingredient.id)
                 return (
                   <div key={ingredient.id} className="flex items-center gap-1 mb-2">
@@ -205,17 +189,13 @@ export function IngredientSearchModal({
                       style={{
                         borderColor: isSelected ? 'var(--primary)' : undefined,
                         background: isSelected ? 'var(--accent-soft)' : undefined,
-                        cursor: isExisting ? 'default' : 'pointer',
-                        opacity: isExisting ? 0.4 : 1,
+                        cursor: 'pointer',
                       }}
                     >
                       <span className="min-w-0 flex-1 break-words text-left">{getIngredientDisplayName(ingredient, language)}</span>
-                      {isExisting
-                        ? <span style={{ color: 'var(--muted-foreground)', fontWeight: 700 }}>✓</span>
-                        : (multiSelect && isSelected && <span style={{ color: 'var(--primary)', fontWeight: 700 }}>✓</span>)
-                      }
+                      {multiSelect && isSelected && <span style={{ color: 'var(--primary)', fontWeight: 700 }}>✓</span>}
                     </Button>
-                    {multiSelect && countSelection && !isExisting && <div className="flex items-center gap-1">
+                    {multiSelect && countSelection && <div className="flex items-center gap-1">
                       <Button type="button" variant="outline" size="icon-sm" aria-label={`Decrease ${getIngredientDisplayName(ingredient, language)} count`} disabled={count === 0} onClick={() => changeCount(ingredient.id, count - 1)}>−</Button>
                       <Input type="number" min={0} max={99} step={1} value={count} aria-label={`${getIngredientDisplayName(ingredient, language)} count`} onChange={(e) => changeCount(ingredient.id, Number(e.target.value))} className="w-14 text-center" />
                       <Button type="button" variant="outline" size="icon-sm" aria-label={`Increase ${getIngredientDisplayName(ingredient, language)} count`} onClick={() => changeCount(ingredient.id, count + 1)}>+</Button>
