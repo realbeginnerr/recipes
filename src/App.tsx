@@ -1,8 +1,11 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { AddPagePasswordGate } from './components/AddPagePasswordGate'
 import { AboutPage } from './pages/AboutPage'
+import { AdminProvider } from './context/AdminContext'
+import { LanguageProvider } from './context/LanguageContext'
+const RecipePhotoPage = lazy(() => import('./pages/RecipePhotoPage').then(module => ({ default: module.RecipePhotoPage })))
 const ResourcesPage = lazy(() => import('./pages/ResourcesPage').then(module => ({ default: module.ResourcesPage })))
 const CalendarPage = lazy(() => import('./pages/CalendarPage').then(module => ({ default: module.CalendarPage })))
 const AdminPage = lazy(() => import('./pages/AdminPage').then(module => ({ default: module.AdminPage })))
@@ -25,6 +28,8 @@ const ShopSettingsPage = lazy(() => import('./pages/ShopSettingsPage').then(modu
 export function App() {
   return (
     <Routes>
+      {/* Opened as its own window from a recipe photo, so it has no header or footer. */}
+      <Route path="recipe/:id/photo" element={<AdminProvider><LanguageProvider><Suspense fallback={null}><RecipePhotoPage /></Suspense></LanguageProvider></AdminProvider>} />
       <Route element={<Layout />}>
         {/* The site opens on the recipe list; the service story lives at /about (2026-12-06). */}
         <Route index element={<Navigate to="/recipes" replace />} />

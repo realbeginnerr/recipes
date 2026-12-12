@@ -13,7 +13,7 @@ import { FoodImage } from '../components/FoodImage'
 import { ContentState, LoadingState } from '../components/feedback/ContentState'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Dialog as ImageDialog } from '@base-ui/react/dialog'
 import { X, ChevronLeft, ChevronRight, Copy, RotateCcw } from 'lucide-react'
 import { scaleRecipeRows } from '../utils/recipeScaling'
@@ -23,9 +23,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { BackLink } from '../components/BackLink'
 import { useLanguage } from '../context/LanguageContext'
 import { useAdmin } from '../context/AdminContext'
-import { recipes as staticRecipes } from '../data/recipe'
-import { getIngredientById, loadIngredientsFromFirestore } from '../services/ingredientService'
-import { loadRecipesFromFirestore, mergeStaticAndFirestoreRecipes } from '../services/recipeService'
+import { useRecipe } from '../hooks/useRecipe'
+import { getIngredientById } from '../services/ingredientService'
 import { amountToGrams, calculateMacros, convertUnit } from '../utils/nutrition'
 import { categoryEnglish, getRecipeCategories } from '../utils/recipeCategory'
 import type { Ingredient, Recipe, RecipeRowState } from '../types'
@@ -64,6 +63,15 @@ function RecipeImageGallery({ recipe, name, ko }: { recipe: Recipe; name: string
   const activeIndex = selected < images.length ? selected : 0
   const active = images[activeIndex]
   const step = (direction: number) => setSelected(Math.max(0, Math.min(images.length - 1, activeIndex + direction)))
+  // Mouse users get a separate window with zoom buttons; touch screens keep the
+  // in-page view and pinch to zoom. A blocked popup falls back to the in-page view.
+  const enlarge = () => {
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      const popup = window.open(`${import.meta.env.BASE_URL}recipe/${encodeURIComponent(recipe.id)}/photo?i=${activeIndex}`, 'recipe-photo', 'popup,width=1000,height=900')
+      if (popup) { popup.focus(); return }
+    }
+    setOpen(true)
+  }
   const navigation = (location: string) => images.length > 1 && <div className="recipe-photo-navigation" role="group" aria-label={ko ? `${location} 사진 전환` : `${location} photo navigation`}>
     <Button type="button" variant="ghost" size="icon" disabled={activeIndex === 0} aria-label={ko ? '이전 사진' : 'Previous photo'} onClick={() => step(-1)}><ChevronLeft aria-hidden="true" /></Button>
     <span aria-live="polite" aria-atomic="true">{activeIndex + 1} / {images.length}</span>
@@ -76,14 +84,15 @@ function RecipeImageGallery({ recipe, name, ko }: { recipe: Recipe; name: string
   }} onTouchCancel={() => { touchStart.current = null }} onTouchEnd={event => {
     const start = touchStart.current
     touchStart.current = null
-    if (!start || !event.changedTouches[0]) return
+    // A drag on a pinch-zoomed photo moves around it, not to the next photo.
+    if (!start || !event.changedTouches[0] || (window.visualViewport?.scale ?? 1) > 1.01) return
     const dx = event.changedTouches[0].clientX - start.x
     const dy = event.changedTouches[0].clientY - start.y
     if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) { swiped.current = true; step(dx < 0 ? 1 : -1) }
   }} onClickCapture={event => { if (swiped.current) { swiped.current = false; event.preventDefault(); event.stopPropagation() } }}>
     <ImageDialog.Root open={open} onOpenChange={setOpen}>
-      <div className="detail-image-frame detail-gallery-desktop">{galleryImages[activeIndex] ? <ShoppableImage key={galleryImages[activeIndex].id} image={galleryImages[activeIndex]} tags={recipe.productTags ?? []} alt={name} ko={ko} square onImageClick={() => setOpen(true)} /> : <FoodImage src={active} alt={name} className="detail-image" />}</div>
-      <div className="detail-image-frame detail-gallery-mobile">{galleryImages[activeIndex] ? <ShoppableImage key={galleryImages[activeIndex].id} image={galleryImages[activeIndex]} tags={recipe.productTags ?? []} alt={name} ko={ko} square onImageClick={() => setOpen(true)} /> : <FoodImage src={active} alt={name} className="detail-image" />}</div>
+      <div className="detail-image-frame detail-gallery-desktop">{galleryImages[activeIndex] ? <ShoppableImage key={galleryImages[activeIndex].id} image={galleryImages[activeIndex]} tags={recipe.productTags ?? []} alt={name} ko={ko} square onImageClick={enlarge} /> : <FoodImage src={active} alt={name} className="detail-image" />}</div>
+      <div className="detail-image-frame detail-gallery-mobile">{galleryImages[activeIndex] ? <ShoppableImage key={galleryImages[activeIndex].id} image={galleryImages[activeIndex]} tags={recipe.productTags ?? []} alt={name} ko={ko} square onImageClick={enlarge} /> : <FoodImage src={active} alt={name} className="detail-image" />}</div>
       <ImageDialog.Portal>
         <ImageDialog.Backdrop className="detail-lightbox-backdrop" />
         <ImageDialog.Popup className="detail-lightbox" onKeyDown={event => {
@@ -290,32 +299,8 @@ function RecipeNutrition({ recipe }: { recipe: Recipe }) {
 export function RecipeDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { language } = useLanguage()
-  const { isAdmin } = useAdmin()
-  const [recipes, setRecipes] = useState<Recipe[]>(staticRecipes)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true); setError(false)
-    async function load() {
-      try {
-        if (import.meta.env.DEV && id === '__shoppable-demo__') {
-          const { demoRecipe } = await import('../dev/shoppableDemo')
-          if (!cancelled) setRecipes([demoRecipe])
-          return
-        }
-        await loadIngredientsFromFirestore()
-        const docs = await loadRecipesFromFirestore()
-        if (!cancelled) setRecipes(mergeStaticAndFirestoreRecipes(staticRecipes, docs))
-      } catch { if (!cancelled) setError(true) }
-      finally { if (!cancelled) setLoading(false) }
-    }
-    void load()
-    return () => { cancelled = true }
-  }, [attempt, id])
-  const recipe = recipes.find(value => value.id === id && (isAdmin || !value.hidden))
+  const { recipe, loading, error, retry } = useRecipe(id)
   if (loading) return <LoadingState label={language === 'ko' ? '불러오는 중...' : 'Loading...'} />
-  if (!recipe) return <ContentState variant="detail" error={error} title={language === 'ko' ? (error ? '레시피를 불러오지 못했습니다.' : '레시피를 찾을 수 없습니다.') : 'Recipe unavailable.'}>{error && <Button variant="ghost" size="content" onClick={() => setAttempt(value => value + 1)}>{language === 'ko' ? '다시 시도' : 'Retry'}</Button>}<BackLink /></ContentState>
+  if (!recipe) return <ContentState variant="detail" error={error} title={language === 'ko' ? (error ? '레시피를 불러오지 못했습니다.' : '레시피를 찾을 수 없습니다.') : 'Recipe unavailable.'}>{error && <Button variant="ghost" size="content" onClick={retry}>{language === 'ko' ? '다시 시도' : 'Retry'}</Button>}<BackLink /></ContentState>
   return <RecipeNutrition key={recipe.id} recipe={recipe} />
 }

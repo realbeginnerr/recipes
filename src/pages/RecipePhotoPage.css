@@ -1,0 +1,13 @@
+.photo-window-zoom { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.photo-window-zoom button { min-width: 44px; min-height: 44px; color: inherit; }
+.photo-window button:disabled { background: transparent; color: inherit; opacity: .35; }
+.photo-window-zoom span { min-width: 48px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+.photo-window-viewport { flex: 1; min-height: 0; display: flex; overflow: auto; container-type: size; }
+.photo-window-viewport { scrollbar-color: rgb(255 255 255 / 40%) transparent; }
+.photo-window-viewport--zoomed { cursor: grab; }
+.photo-window-viewport--zoomed:active { cursor: grabbing; }
+.photo-window-viewport:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+/* margin: auto centres a small photo and still lets a zoomed one scroll to every edge. */
+.photo-window-canvas { flex-shrink: 0; margin: auto; width: calc(min(100cqw, 100cqh * var(--photo-ratio)) * var(--photo-zoom)); }
+.photo-window-message { margin: auto; }
+@media (pointer: coarse) { .photo-window-zoom { display: none; } }
