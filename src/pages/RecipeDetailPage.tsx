@@ -61,12 +61,6 @@ function RecipeImageGallery({ recipe, name, ko }: { recipe: Recipe; name: string
   const [open, setOpen] = useState(false)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
   const swiped = useRef(false)
-  useEffect(() => {
-    const query = window.matchMedia('(max-width: 767px)')
-    const closeOnDesktop = () => { if (!query.matches) setOpen(false) }
-    query.addEventListener('change', closeOnDesktop)
-    return () => query.removeEventListener('change', closeOnDesktop)
-  }, [])
   const activeIndex = selected < images.length ? selected : 0
   const active = images[activeIndex]
   const step = (direction: number) => setSelected(Math.max(0, Math.min(images.length - 1, activeIndex + direction)))
@@ -87,8 +81,8 @@ function RecipeImageGallery({ recipe, name, ko }: { recipe: Recipe; name: string
     const dy = event.changedTouches[0].clientY - start.y
     if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) { swiped.current = true; step(dx < 0 ? 1 : -1) }
   }} onClickCapture={event => { if (swiped.current) { swiped.current = false; event.preventDefault(); event.stopPropagation() } }}>
-    <div className="detail-image-frame detail-gallery-desktop">{galleryImages[activeIndex] ? <ShoppableImage key={galleryImages[activeIndex].id} image={galleryImages[activeIndex]} tags={recipe.productTags ?? []} alt={name} ko={ko} square /> : <FoodImage src={active} alt={name} className="detail-image" />}</div>
     <ImageDialog.Root open={open} onOpenChange={setOpen}>
+      <div className="detail-image-frame detail-gallery-desktop">{galleryImages[activeIndex] ? <ShoppableImage key={galleryImages[activeIndex].id} image={galleryImages[activeIndex]} tags={recipe.productTags ?? []} alt={name} ko={ko} square onImageClick={() => setOpen(true)} /> : <FoodImage src={active} alt={name} className="detail-image" />}</div>
       <div className="detail-image-frame detail-gallery-mobile">{galleryImages[activeIndex] ? <ShoppableImage key={galleryImages[activeIndex].id} image={galleryImages[activeIndex]} tags={recipe.productTags ?? []} alt={name} ko={ko} square onImageClick={() => setOpen(true)} /> : <FoodImage src={active} alt={name} className="detail-image" />}</div>
       <ImageDialog.Portal>
         <ImageDialog.Backdrop className="detail-lightbox-backdrop" />

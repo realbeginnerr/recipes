@@ -62,7 +62,7 @@ IA의 To-Be 문서는 제안 자료이며 본 PRD의 현재 기능과 구분한�
 | --- | --- | --- | --- |
 | HOME-01 | 서비스 이야기 | About(`/about`, 예전 홈)에서 개인적 배경과 기록의 목적을 읽고 레시피 목록으로 이동한다. | `src/pages/AboutPage.tsx`, `src/i18n/about.ts` |
 | REC-01 | 레시피 탐색 | 이름·재료 검색, 카테고리·식재료 조건, 날짜·이름 정렬로 목록을 좁힌다. 초기 목록 이후 자동 추가와 더보기로 탐색한다. 검색어와 식재료 조건은 URL에 반영한다. | `src/pages/RecipePage.tsx` |
-| REC-02 | 레시피 상세 | 재료, 영양, 분할 수, 저장된 메모·원본 링크와 사진을 조회한다. 모바일에서는 사진 확대와 이미지 이동을 지원한다. | `src/pages/RecipeDetailPage.tsx` |
+| REC-02 | 레시피 상세 | 재료, 영양, 분할 수, 저장된 메모·원본 링크와 사진을 조회한다. PC와 모바일 모두 사진을 누르면 큰 화면으로 보고 이미지를 이동할 수 있다. | `src/pages/RecipeDetailPage.tsx` |
 | REC-03 | 영양 재계산 | 양 변경 시 영양을 다시 계산한다. 환산 가능한 단위로 바꿀 때 실질 중량을 유지하도록 수량을 환산한다. 전체 재료 합계와 한 끼 합계를 구분한다. | `src/utils/nutrition.ts`, `src/pages/RecipeDetailPage.tsx` |
 | REC-04 | 재료 보기 전환 | 보관 위치별·요리 그룹별 보기를 전환해도 같은 재료와 계산 상태를 유지한다. | `src/utils/recipeCookingGroups.ts`, `src/pages/RecipeDetailPage.tsx` |
 | REC-05 | 관리자 기록·수정 | 이름, 재료와 수량·단위, 요리 그룹, 분할 수, 메모, 원본 링크, 이미지·분류 등 편집 화면에서 제공하는 정보를 저장한다. 다시 조회하면 저장한 값으로 계산한다. | `src/pages/AddRecipePage.tsx`, `src/pages/RecipeManagementPage.tsx`, `src/components/RecipeTable.tsx` |
