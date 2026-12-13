@@ -24,7 +24,8 @@ import type { Recipe } from '../types'
 import './RecipePage.css'
 
 function recipePageSize() {
-  return window.matchMedia('(min-width: 1024px)').matches ? 12 : 6
+  // Cards per batch: PC shows 4 columns x 10 rows, narrower screens 2 columns x 3 rows.
+  return window.matchMedia('(min-width: 1024px)').matches ? 40 : 6
 }
 
 type ListView = { category: RecipeCategory[]; teaCategory: TeaCategory; sortOrder: string; limit: number; scrollY: number }
@@ -82,7 +83,7 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
     if (blendingTea) return
     const media = window.matchMedia('(min-width: 1024px)')
     const update = () => {
-      const next = media.matches ? 12 : 6
+      const next = recipePageSize()
       setPageSize(next)
       setLimit(current => Math.max(current, next))
     }

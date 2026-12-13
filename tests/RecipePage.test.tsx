@@ -5,7 +5,7 @@ import { RecipePage } from '../src/pages/RecipePage'
 import { LanguageProvider } from '../src/context/LanguageContext'
 import { SearchProvider } from '../src/context/SearchContext'
 
-const fixtures = vi.hoisted(() => Array.from({ length: 35 }, (_, i) => ({
+const fixtures = vi.hoisted(() => Array.from({ length: 95 }, (_, i) => ({
   id: `recipe-${i}`, name: `Dish ${i}`, nameKo: `요리 ${i}`, imageUrl: '', items: [], categories: ['한식'],
 })))
 vi.mock('../src/data/recipe', () => ({ recipes: [] }))
@@ -18,12 +18,12 @@ vi.mock('../src/utils/analytics', () => ({ trackRecipeView: vi.fn() }))
 
 beforeEach(() => sessionStorage.clear())
 afterEach(() => vi.restoreAllMocks())
-it.each([false, true])('adds three rows only on click and preserves earlier cards (desktop=%s)', async desktop => {
+it.each([false, true])('adds one batch of rows only on click and preserves earlier cards (desktop=%s)', async desktop => {
   vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: desktop, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
   const observer = vi.fn()
   vi.stubGlobal('IntersectionObserver', observer)
   render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
-  const batch = desktop ? 12 : 6
+  const batch = desktop ? 40 : 6
   const cards = () => screen.getAllByRole('link', { name: /^요리 \d+$/ })
   await screen.findByRole('button', { name: '레시피 더 보기' })
   expect(cards()).toHaveLength(batch)
@@ -37,8 +37,8 @@ it.each([false, true])('adds three rows only on click and preserves earlier card
   expect(cards()).toHaveLength(batch * 2)
   expect(cards()[0]).toBe(first)
   while (screen.queryByRole('button', { name: '레시피 더 보기' })) fireEvent.click(screen.getByRole('button', { name: '레시피 더 보기' }))
-  expect(cards()).toHaveLength(35)
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '요리 34' } })
+  expect(cards()).toHaveLength(95)
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '요리 94' } })
   await waitFor(() => expect(cards()).toHaveLength(1))
   vi.unstubAllGlobals()
 })
