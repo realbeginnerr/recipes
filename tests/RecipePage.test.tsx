@@ -23,7 +23,7 @@ it.each([false, true])('adds one batch of rows only on click and preserves earli
   const observer = vi.fn()
   vi.stubGlobal('IntersectionObserver', observer)
   render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
-  const batch = desktop ? 40 : 6
+  const batch = desktop ? 40 : 10
   const cards = () => screen.getAllByRole('link', { name: /^요리 \d+$/ })
   await screen.findByRole('button', { name: '레시피 더 보기' })
   expect(cards()).toHaveLength(batch)

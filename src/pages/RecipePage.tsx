@@ -24,8 +24,8 @@ import type { Recipe } from '../types'
 import './RecipePage.css'
 
 function recipePageSize() {
-  // Cards per batch: PC shows 4 columns x 10 rows, narrower screens 2 columns x 3 rows.
-  return window.matchMedia('(min-width: 1024px)').matches ? 40 : 6
+  // Cards per batch: PC shows 4 columns x 10 rows, narrower screens 2 columns x 5 rows.
+  return window.matchMedia('(min-width: 1024px)').matches ? 40 : 10
 }
 
 type ListView = { category: RecipeCategory[]; teaCategory: TeaCategory; sortOrder: string; limit: number; scrollY: number }
