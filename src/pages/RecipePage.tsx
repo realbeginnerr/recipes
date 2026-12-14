@@ -19,6 +19,7 @@ import { loadRecipesFromFirestore, mergeStaticAndFirestoreRecipes } from '../ser
 import { loadIngredientsFromFirestore } from '../services/ingredientService'
 import { loadProducts } from '../services/productService'
 import { recipeCategories, categoryEnglish, getRecipeCategories, type RecipeCategory } from '../utils/recipeCategory'
+import { proteinFilters, proteinEnglish, isProteinFilter, recipeHasProtein, type ProteinFilter } from '../utils/recipeProtein'
 import { teaCategoryEnglish, getTeaTags, type TeaCategory } from '../utils/teaCategory'
 import type { Recipe } from '../types'
 import './RecipePage.css'
@@ -28,11 +29,12 @@ function recipePageSize() {
   return window.matchMedia('(min-width: 1024px)').matches ? 40 : 10
 }
 
-type ListView = { category: RecipeCategory[]; teaCategory: TeaCategory; sortOrder: string; limit: number; scrollY: number }
+type RecipeChip = RecipeCategory | ProteinFilter
+type ListView = { category: RecipeChip[]; teaCategory: TeaCategory; sortOrder: string; limit: number; scrollY: number }
 function cachedListView(key: string): ListView | null {
   try {
     const value = JSON.parse(sessionStorage.getItem(key) ?? 'null')
-    return value && Array.isArray(value.category) && value.category.every((item: RecipeCategory) => recipeCategories.includes(item))
+    return value && Array.isArray(value.category) && value.category.every((item: RecipeChip) => isProteinFilter(item) || recipeCategories.includes(item))
       && typeof value.teaCategory === 'string' && typeof value.sortOrder === 'string' && Number.isSafeInteger(value.limit) && value.limit > 0
       && Number.isFinite(value.scrollY) && value.scrollY >= 0 ? value : null
   } catch { return null }
@@ -56,7 +58,7 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
   const selectedIngredient = ingredientById.get(ingredientId)
   const ingredientName = selectedIngredient ? getIngredientDisplayName(selectedIngredient, language) : ingredientId
   const [recipes, setRecipes] = useState<Recipe[]>(staticRecipes)
-  const [category, setCategory] = useState<RecipeCategory[]>(restoredView?.category ?? [])
+  const [category, setCategory] = useState<RecipeChip[]>(restoredView?.category ?? [])
   const [teaCategory, setTeaCategory] = useState<TeaCategory>(restoredView?.teaCategory ?? '전체')
   const [sortOrder, setSortOrder] = useState(restoredView?.sortOrder ?? 'cooked-desc')
   const [loading, setLoading] = useState(true)
@@ -115,7 +117,7 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
   const visibleRecipes = useMemo(() => recipes
     .filter(recipe => isAdmin || !recipe.hidden)
     .filter(recipe => blendingTea ? recipe.catalog === 'tea' || getRecipeCategories(recipe).includes('차') : recipe.catalog !== 'tea')
-    .filter(recipe => category.length === 0 || getRecipeCategories(recipe).some(value => category.includes(value) || (value === '차' && category.includes('음료'))))
+    .filter(recipe => category.length === 0 || category.some(chip => isProteinFilter(chip) && recipeHasProtein(recipe, chip)) || getRecipeCategories(recipe).some(value => category.includes(value) || (value === '차' && category.includes('음료'))))
     .filter(recipe => !blendingTea || teaCategory === '전체' || getTeaTags(recipe).includes(teaCategory))
     .filter(recipe => !appliedSearch || recipeMatchesSearch(recipe, appliedSearch))
     .filter(recipe => !ingredientId || recipeContainsIngredient(recipe, ingredientId))
@@ -159,7 +161,7 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
     <CatalogToolbar>
       {blendingTea
         ? <CategoryFilter<TeaCategory> label={ko ? '상품 분류' : 'Product categories'} value={teaCategory} options={(['전체', '그릇', '수저', '매트', '기타'] as const).map(value => ({ value, label: ko ? value : teaCategoryEnglish[value] }))} onValueChange={setTeaCategory} />
-        : <CategoryFilter<RecipeCategory> label={ko ? '레시피 분류' : 'Recipe categories'} value={category.length ? category : ['전체']} options={recipeCategories.filter(value => value !== '차').map(value => ({ value, label: ko ? value : categoryEnglish[value] }))} onValueChange={value => setCategory(value === '전체' ? [] : [value])} />}
+        : <CategoryFilter<RecipeChip> label={ko ? '레시피 분류' : 'Recipe categories'} value={category.length ? category : ['전체']} options={(['전체', ...proteinFilters, ...recipeCategories.filter(value => value !== '전체' && value !== '차')] as RecipeChip[]).map(value => ({ value, label: ko ? value : isProteinFilter(value) ? proteinEnglish[value] : categoryEnglish[value] }))} onValueChange={value => setCategory(value === '전체' ? [] : [value])} />}
       <SearchField label={blendingTea ? (ko ? '검색' : 'Search') : (ko ? `${itemLabel} 검색` : `Search ${itemLabel.toLowerCase()}`)} value={appliedSearch} onValueChange={value => setSearchParams(current => {
         const next = new URLSearchParams(current)
         if (value) next.set('q', value)
