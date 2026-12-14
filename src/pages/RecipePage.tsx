@@ -161,7 +161,7 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
     <CatalogToolbar>
       {blendingTea
         ? <CategoryFilter<TeaCategory> label={ko ? '상품 분류' : 'Product categories'} value={teaCategory} options={(['전체', '그릇', '수저', '매트', '기타'] as const).map(value => ({ value, label: ko ? value : teaCategoryEnglish[value] }))} onValueChange={setTeaCategory} />
-        : <CategoryFilter<RecipeChip> label={ko ? '레시피 분류' : 'Recipe categories'} value={category.length ? category : ['전체']} options={(['전체', ...proteinFilters, ...recipeCategories.filter(value => value !== '전체' && value !== '차')] as RecipeChip[]).map(value => ({ value, label: ko ? value : isProteinFilter(value) ? proteinEnglish[value] : categoryEnglish[value] }))} onValueChange={value => setCategory(value === '전체' ? [] : [value])} />}
+        : <CategoryFilter<RecipeChip> label={ko ? '레시피 분류' : 'Recipe categories'} value={category.length ? category : ['전체']} options={([...proteinFilters, '전체', ...recipeCategories.filter(value => value !== '전체' && value !== '차')] as RecipeChip[]).map(value => ({ value, label: ko ? value : isProteinFilter(value) ? proteinEnglish[value] : categoryEnglish[value] }))} onValueChange={value => setCategory(value === '전체' ? [] : [value])} />}
       <SearchField label={blendingTea ? (ko ? '검색' : 'Search') : (ko ? `${itemLabel} 검색` : `Search ${itemLabel.toLowerCase()}`)} value={appliedSearch} onValueChange={value => setSearchParams(current => {
         const next = new URLSearchParams(current)
         if (value) next.set('q', value)
