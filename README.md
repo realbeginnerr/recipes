@@ -7,7 +7,7 @@
 | 문서 | 내용 |
 | --- | --- |
 | [개발 작업 규칙](docs/dev-rules.md) | 개발·수정·테스트·검증·배포 작업 기준 |
-| [제작 전 체크리스트·Audit 통합 가이드](docs/checklist-audits/checklist-audit-guide.md) | 제작 전 결정 사항, 설계·구현 상세 점검, 제작 중·후 사용성 진단 절차 |
+| [점검 결과 안내](docs/checklist-audits/checklist-audit-guide.md) | 공통 점검 기준 링크와 T's Recipe 점검 결과 기록 위치 |
 | [기능 요구사항](docs/requirements.md) | 사이트 기능과 승인된 정책 |
 | [공통 디자인 시스템](docs/design-system.md) | 재사용할 시각·컴포넌트·인터랙션 규칙 |
 | [프로젝트 디자인 명세](docs/design-system-project.md) | 이 사이트의 설정·예외·구현 연결 |
