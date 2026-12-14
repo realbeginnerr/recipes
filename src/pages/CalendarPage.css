@@ -12,18 +12,11 @@
 .cooking-calendar th.is-sunday { color: #b35e50; }
 .cooking-calendar th.is-saturday { color: #54778c; }
 .cooking-calendar td { padding: 0; height: 112px; border: 1px solid #e5eae9; vertical-align: top; }
-.cooking-calendar td > button { width: 100%; min-height: 44px; display: flex; align-items: flex-start; justify-content: flex-start; padding: 8px; border: 0; background: transparent; color: #122b22; cursor: pointer; text-align: left; }
-.cooking-calendar td > button:hover { background: #f6f8f5; }
-.cooking-calendar td > button:focus-visible { outline: 2px solid #255a46; outline-offset: -2px; }
-.cooking-calendar td.is-selected { background: #eef4ef; box-shadow: inset 0 0 0 1px #9bb5a3; }
+.calendar-day-header { display: flex; min-height: 44px; padding: 8px; color: #122b22; }
 .cooking-calendar td.is-outside { background: #fafbf9; }
-.cooking-calendar td.is-outside > button { color: #aab3ae; }
+.cooking-calendar td.is-outside .calendar-day-header { color: #aab3ae; }
 .calendar-day-number { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; font-size: 14px; }
 .calendar-day-number.is-today { border-radius: 50%; background: #255a46; color: white; }
-.calendar-records { margin-top: 32px; }
-.calendar-records h3 { margin: 0; font-size: 16px; font-weight: 500; color: #122b22; }
-.calendar-empty { min-height: 120px; display: flex; align-items: center; justify-content: center; gap: 12px; color: #899591; font-size: 14px; }
-.calendar-empty p { margin: 0; }
 .calendar-day-recipes { list-style: none; margin: 0; padding: 0 0 6px; display: grid; gap: 8px; }
 .calendar-day-recipes a { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; background: #edf3ef; color: #255a46; text-decoration: none; font-size: 12px; overflow-wrap: anywhere; line-height: 1.5; }
 .calendar-day-recipes .calendar-recipe-thumbnail { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
@@ -32,13 +25,12 @@
 /* With a photo the name sits on the bottom edge of the thumbnail, over a half-transparent black band. */
 .calendar-day-recipes a.has-photo { position: relative; }
 .calendar-day-recipes a.has-photo .calendar-recipe-name { position: absolute; inset: auto 0 0 0; padding: 4px 6px; background: rgb(0 0 0 / 50%); color: #FFFFFF; line-height: 1.35; }
-.calendar-day-recipes a:hover, .calendar-selected-recipes a:hover { text-decoration: underline; }
-.cooking-calendar td > .calendar-more { min-height: 32px; padding: 4px 10px 8px; color: #596b64; font-size: 12px; }
-.calendar-selected-recipes { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
-.calendar-selected-recipes a { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: #255a46; background: #f6f8f5; text-decoration: none; overflow-wrap: anywhere; }
+.calendar-day-recipes a:hover { text-decoration: underline; }
+.cooking-calendar .calendar-more { width: 100%; min-height: 32px; padding: 4px 10px 8px; border: 0; background: transparent; color: #596b64; font-size: 12px; text-align: left; cursor: pointer; }
+.cooking-calendar .calendar-more:hover { background: #f6f8f5; }
+.cooking-calendar .calendar-more:focus-visible { outline: 2px solid #255a46; outline-offset: -2px; }
 .calendar-recipe-thumbnail { display: block; width: 32px; height: 32px; flex-shrink: 0; overflow: hidden; border-radius: 4px; }
 .calendar-recipe-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.calendar-selected-recipes .calendar-recipe-thumbnail { width: 48px; height: 48px; }
 .calendar-recipe-name { min-width: 0; }
 .calendar-load-error { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; color: #b42318; }
 @media (max-width: 767px) {
@@ -48,7 +40,7 @@
   .calendar-toolbar h2 { font-size: 20px; }
   .calendar-navigation { gap: 2px; }
   .cooking-calendar td { height: 76px; }
-  .cooking-calendar td > button { padding: 4px; }
+  .calendar-day-header { padding: 4px; }
   .calendar-day-recipes a { font-size: 11px; }
   .calendar-day-recipes .calendar-recipe-name { padding: 4px; }
   .calendar-day-recipes a.has-photo .calendar-recipe-name { padding: 2px 3px; font-size: 10px; line-height: 1.25; }

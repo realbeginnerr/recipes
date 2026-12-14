@@ -11,6 +11,7 @@ vi.mock('../src/context/AdminContext', () => ({ useAdmin: () => ({ isAdmin: fals
 vi.mock('../src/services/recipeService', () => ({ loadRecipesFromFirestore: vi.fn(), mergeStaticAndFirestoreRecipes: (_static: Recipe[], documents: Recipe[]) => documents }))
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(loadRecipesFromFirestore).mockResolvedValue([]) })
 afterEach(() => vi.useRealTimers())
+const dayCell = (date: RegExp) => screen.getByText(date, { selector: '.sr-only' }).closest('td')!
 async function showCalendar() { await act(async () => { render(<MemoryRouter><CalendarPage /></MemoryRouter>) }) }
 
 it('includes leap days, complete weeks, and correct year boundaries', () => {
@@ -29,23 +30,18 @@ it('uses the Seoul date at midnight rather than the execution host timezone', ()
   expect(calendarDateKey(calendarToday(new Date('2026-11-10T15:00:00Z')))).toBe('2026-11-11')
 })
 
-it('navigates months, returns to today, and selects dates without writing records', async () => {
+it('navigates months and returns to today without writing records', async () => {
   vi.useFakeTimers()
   vi.setSystemTime(new Date('2026-11-10T01:00:00Z'))
   await showCalendar()
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('2026년 11월')
-  expect(screen.getByRole('button', { name: /2026년 11월 10일/ }).getAttribute('aria-current')).toBe('date')
+  expect(dayCell(/2026년 11월 10일/).querySelector('[aria-current="date"]')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: '다음 달' }))
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('2026년 12월')
   fireEvent.click(screen.getByRole('button', { name: '다음 달' }))
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('2027년 1월')
   fireEvent.click(screen.getByRole('button', { name: '오늘' }))
   expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('2026년 11월')
-  fireEvent.click(screen.getByRole('button', { name: /2026년 11월 15일/ }))
-  expect(screen.getByRole('button', { name: /2026년 11월 15일/ }).getAttribute('aria-pressed')).toBe('true')
-  expect(screen.getByRole('heading', { level: 3 }).textContent).toContain('11월 15일')
-  fireEvent.click(screen.getByRole('button', { name: /2026년 12월 1일/ }))
-  expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('2026년 12월')
   expect(screen.queryByRole('button', { name: /등록|저장/ })).toBeNull()
 })
 
@@ -59,14 +55,14 @@ it('shows a recipe on every cooking date, includes legacy dates, and links to de
     { ...base, id: 'cleared', nameKo: '기록 지운 요리', cookedDates: [], lastCookedAt: '2026-11-10' },
   ] as never)
   await showCalendar()
-  const cell = screen.getByRole('button', { name: /2026년 11월 10일/ }).closest('td')!
+  const cell = dayCell(/2026년 11월 10일/)
   expect(within(cell).getAllByRole('link', { name: '새우 볶음 우동' })).toHaveLength(1)
   expect(within(cell).getByRole('link', { name: '새우 볶음 우동' }).getAttribute('href')).toBe('/recipe/udon')
   expect(within(cell).getByRole('link', { name: '기존 날짜 요리' })).toBeTruthy()
   expect(screen.queryByText('비공개 요리')).toBeNull()
   expect(screen.queryByText('기록 지운 요리')).toBeNull()
   for (let i = 0; i < 10; i++) fireEvent.click(screen.getByRole('button', { name: '이전 달' }))
-  const january = screen.getByRole('button', { name: /2026년 1월 1일/ }).closest('td')!
+  const january = dayCell(/2026년 1월 1일/)
   expect(within(january).getByRole('link', { name: '새우 볶음 우동' })).toBeTruthy()
 })
 
@@ -78,17 +74,14 @@ it('refreshes cooking records when returning from an edit screen', async () => {
   expect(screen.getAllByRole('link', { name: '테스트 요리' }).length).toBeGreaterThan(0)
   await act(async () => { fireEvent(window, new Event('focus')) })
   expect(screen.queryByRole('link', { name: '테스트 요리' })).toBeNull()
-  expect(screen.getByText('아직 요리 기록이 없어요.')).toBeTruthy()
 })
 
-it('distinguishes a failed load from a day with no records and supports retry', async () => {
+it('reports a failed load and supports retry', async () => {
   vi.mocked(loadRecipesFromFirestore).mockRejectedValueOnce(new Error('offline'))
   await showCalendar()
   expect(screen.getByRole('alert')).toBeTruthy()
-  expect(screen.queryByText('아직 요리 기록이 없어요.')).toBeNull()
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: '다시 시도' })) })
   expect(screen.queryByRole('alert')).toBeNull()
-  expect(screen.getByText('아직 요리 기록이 없어요.')).toBeTruthy()
 })
 
 it('puts the name on the day-cell photo and drops the photo area when it cannot load', async () => {
@@ -96,11 +89,23 @@ it('puts the name on the day-cell photo and drops the photo area when it cannot 
   const recipe = { id: 'photo', name: 'Photo', nameKo: 'photo dish', imageUrl: 'https://example.com/photo.jpg', items: [], cookedDates: ['2026-11-10'] }
   vi.mocked(loadRecipesFromFirestore).mockResolvedValueOnce([recipe] as never)
   await showCalendar()
-  const cell = screen.getByRole('button', { name: /2026.* 11.* 10/ }).closest('td')!
+  const cell = dayCell(/2026.* 11.* 10/)
   const link = within(cell).getByRole('link', { name: 'photo dish' })
   expect(link.className).toBe('has-photo')
   fireEvent.error(link.querySelector('img')!)
   expect(link.querySelector('.calendar-recipe-thumbnail')).toBeNull()
   expect(link.className).toBe('')
   expect(link.textContent).toBe('photo dish')
+})
+
+it('expands a busy day inside its own cell and folds it again', async () => {
+  vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T01:00:00Z'))
+  vi.mocked(loadRecipesFromFirestore).mockResolvedValueOnce(Array.from({ length: 5 }, (_, i) => ({ id: `r${i}`, name: `Dish ${i}`, nameKo: `요리 ${i}`, imageUrl: '', items: [], cookedDates: ['2026-11-10'] })) as never)
+  await showCalendar()
+  const cell = dayCell(/2026년 11월 10일/)
+  expect(within(cell).getAllByRole('link')).toHaveLength(3)
+  fireEvent.click(within(cell).getByRole('button', { name: /5개 모두 보기/ }))
+  expect(within(cell).getAllByRole('link')).toHaveLength(5)
+  fireEvent.click(within(cell).getByRole('button', { name: /접기/ }))
+  expect(within(cell).getAllByRole('link')).toHaveLength(3)
 })

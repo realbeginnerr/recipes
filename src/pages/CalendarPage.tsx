@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, Utensils } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import { useAdmin } from '../context/AdminContext'
 import { recipes as staticRecipes } from '../data/recipe'
@@ -15,13 +15,13 @@ import { Button } from '../components/ui/button'
 import { calendarDateKey, calendarMonthDays, calendarToday, shiftCalendarMonth } from '../utils/calendar'
 import './CalendarPage.css'
 
-function CalendarRecipeLink({ recipe, inDayCell = false }: { recipe: Recipe; inDayCell?: boolean }) {
+function CalendarRecipeLink({ recipe }: { recipe: Recipe }) {
   const { language } = useLanguage()
   const name = getRecipeDisplayName(recipe, language)
   const image = resolveRecipeImage(recipe)
   const [failedImage, setFailedImage] = useState<string>()
   // A day cell shows only the name when its photo cannot be loaded.
-  const showPhoto = !!image && !(inDayCell && image === failedImage)
+  const showPhoto = !!image && image !== failedImage
   return <Link to={`/recipe/${encodeURIComponent(recipe.id)}`} title={name} className={showPhoto ? 'has-photo' : undefined}>
     {showPhoto && <span className="calendar-recipe-thumbnail"><FoodImage src={image} alt="" onError={() => setFailedImage(image)} /></span>}
     <span className="calendar-recipe-name"><span className="calendar-recipe-name-text">{name}</span></span>
@@ -34,7 +34,7 @@ export function CalendarPage() {
   const ko = language === 'ko'
   const [today, setToday] = useState(calendarToday)
   const [month, setMonth] = useState(() => shiftCalendarMonth(calendarToday(), 0))
-  const [selected, setSelected] = useState(() => calendarDateKey(calendarToday()))
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -61,14 +61,18 @@ export function CalendarPage() {
     }
     return result
   }, [recipes, language])
-  const selectedRecipes = recipesByDate.get(selected) ?? []
   const todayKey = calendarDateKey(today)
   const locale = ko ? 'ko-KR' : 'en-US'
   const monthLabel = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(month)
   const fullDate = (date: Date) => new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long', timeZone: 'UTC' }).format(date)
   const days = calendarMonthDays(month)
   const weekdays = ko ? ['일', '월', '화', '수', '목', '금', '토'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-  function goToday() { const value = calendarToday(); setToday(value); setMonth(shiftCalendarMonth(value, 0)); setSelected(calendarDateKey(value)) }
+  function goToday() { const value = calendarToday(); setToday(value); setMonth(shiftCalendarMonth(value, 0)) }
+  const toggle = (key: string) => setExpanded(current => {
+    const next = new Set(current)
+    if (!next.delete(key)) next.add(key)
+    return next
+  })
   return <div className="calendar-page" lang={language}>
     <PageIntro title={ko ? '캘린더' : 'Calendar'} description="" backgroundImage={`${import.meta.env.BASE_URL}images/service/04.webp`} />
     <div className="calendar-container calendar-content">
@@ -88,20 +92,17 @@ export function CalendarPage() {
           const key = calendarDateKey(date)
           const currentMonth = date.getUTCMonth() === month.getUTCMonth()
           const entries = !loading && !error ? recipesByDate.get(key) ?? [] : []
-          return <td key={key} className={`${currentMonth ? '' : 'is-outside'} ${key === selected ? 'is-selected' : ''}`}>
-            <button type="button" aria-label={fullDate(date)} aria-pressed={key === selected} aria-current={key === todayKey ? 'date' : undefined}
-              onClick={() => { setSelected(key); if (!currentMonth) setMonth(shiftCalendarMonth(date, 0)) }}>
-              <span className={`calendar-day-number${key === todayKey ? ' is-today' : ''}`}>{date.getUTCDate()}</span>
-            </button>
-            {!!entries.length && <ul className="calendar-day-recipes">{entries.slice(0, 3).map(recipe => <li key={recipe.id}><CalendarRecipeLink recipe={recipe} inDayCell /></li>)}</ul>}
-            {entries.length > 3 && <button type="button" className="calendar-more" aria-label={ko ? `${fullDate(date)} 요리 ${entries.length}개 모두 보기` : `Show all ${entries.length} recipes for ${fullDate(date)}`} onClick={() => { setSelected(key); if (!currentMonth) setMonth(shiftCalendarMonth(date, 0)) }}>{ko ? `+${entries.length - 3}개 더 보기` : `+${entries.length - 3} more`}</button>}
+          const open = expanded.has(key)
+          return <td key={key} className={currentMonth ? '' : 'is-outside'}>
+            <div className="calendar-day-header" aria-current={key === todayKey ? 'date' : undefined}>
+              <span className="sr-only">{fullDate(date)}</span>
+              <span aria-hidden="true" className={`calendar-day-number${key === todayKey ? ' is-today' : ''}`}>{date.getUTCDate()}</span>
+            </div>
+            {!!entries.length && <ul className="calendar-day-recipes">{(open ? entries : entries.slice(0, 3)).map(recipe => <li key={recipe.id}><CalendarRecipeLink recipe={recipe} /></li>)}</ul>}
+            {entries.length > 3 && <button type="button" className="calendar-more" aria-expanded={open} aria-label={ko ? `${fullDate(date)} 요리 ${entries.length}개 ${open ? '접기' : '모두 보기'}` : open ? `Show fewer recipes for ${fullDate(date)}` : `Show all ${entries.length} recipes for ${fullDate(date)}`} onClick={() => toggle(key)}>{open ? (ko ? '접기' : 'Show less') : (ko ? `+${entries.length - 3}개 더 보기` : `+${entries.length - 3} more`)}</button>}
           </td>
         })}</tr>)}</tbody>
       </table>
-      <section className="calendar-records" aria-labelledby="calendar-selected-date">
-        <h3 id="calendar-selected-date">{fullDate(new Date(`${selected}T00:00:00Z`))}</h3>
-        {!loading && !error && (selectedRecipes.length ? <ul className="calendar-selected-recipes">{selectedRecipes.map(recipe => <li key={recipe.id}><CalendarRecipeLink recipe={recipe} /></li>)}</ul> : <div className="calendar-empty"><Utensils size={24} strokeWidth={1.4} aria-hidden="true" /><p>{ko ? '아직 요리 기록이 없어요.' : 'No cooking records yet.'}</p></div>)}
-      </section>
     </div>
   </div>
 }
