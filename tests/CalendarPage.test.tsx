@@ -3,14 +3,14 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { CalendarPage } from '../src/pages/CalendarPage'
 import { calendarDateKey, calendarMonthDays, calendarToday, shiftCalendarMonth } from '../src/utils/calendar'
-import { loadRecipesFromFirestore, updateRecipeInFirestore } from '../src/services/recipeService'
+import { loadRecipesFromFirestore, updateRecipeCookingDatesInFirestore } from '../src/services/recipeService'
 import type { Recipe } from '../src/types'
 
 vi.mock('../src/context/LanguageContext', () => ({ useLanguage: () => ({ language: 'ko' }), useUiCopy: () => (text: string) => text }))
 const admin = vi.hoisted(() => ({ isAdmin: false }))
 vi.mock('../src/context/AdminContext', () => ({ useAdmin: () => admin }))
-vi.mock('../src/services/recipeService', () => ({ loadRecipesFromFirestore: vi.fn(), updateRecipeInFirestore: vi.fn(), mergeStaticAndFirestoreRecipes: (_static: Recipe[], documents: Recipe[]) => documents }))
-beforeEach(() => { vi.clearAllMocks(); admin.isAdmin = false; vi.mocked(loadRecipesFromFirestore).mockResolvedValue([]); vi.mocked(updateRecipeInFirestore).mockResolvedValue(undefined) })
+vi.mock('../src/services/recipeService', () => ({ loadRecipesFromFirestore: vi.fn(), updateRecipeCookingDatesInFirestore: vi.fn(), mergeStaticAndFirestoreRecipes: (_static: Recipe[], documents: Recipe[]) => documents }))
+beforeEach(() => { vi.clearAllMocks(); admin.isAdmin = false; vi.mocked(loadRecipesFromFirestore).mockResolvedValue([]); vi.mocked(updateRecipeCookingDatesInFirestore).mockResolvedValue(undefined) })
 afterEach(() => vi.useRealTimers())
 const dayCell = (date: RegExp) => screen.getByText(date, { selector: '.sr-only' }).closest('td')!
 async function showCalendar() { await act(async () => { render(<MemoryRouter><CalendarPage /></MemoryRouter>) }) }
@@ -132,24 +132,24 @@ it('lets only the admin drag a card to another day and saves the moved date', as
   vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T01:00:00Z'))
   await showCalendar()
   await dragDish(/2026년 11월 10일/, /2026년 11월 12일/)
-  expect(updateRecipeInFirestore).toHaveBeenCalledTimes(1)
-  expect(vi.mocked(updateRecipeInFirestore).mock.calls[0][0]).toMatchObject({ id: 'dish', cookedDates: ['2026-11-12', '2026-11-20'], lastCookedAt: '2026-11-20' })
+  expect(updateRecipeCookingDatesInFirestore).toHaveBeenCalledTimes(1)
+  expect(vi.mocked(updateRecipeCookingDatesInFirestore).mock.calls[0]).toEqual(['dish', ['2026-11-12', '2026-11-20'], 3])
   expect(within(dayCell(/2026년 11월 12일/)).getByRole('link', { name: 'moving dish' })).toBeTruthy()
   expect(within(dayCell(/2026년 11월 10일/)).queryByRole('link', { name: 'moving dish' })).toBeNull()
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: '되돌리기' })) })
-  expect(vi.mocked(updateRecipeInFirestore).mock.calls[1][0]).toMatchObject({ cookedDates: ['2026-11-10', '2026-11-20'], revision: 4 })
+  expect(vi.mocked(updateRecipeCookingDatesInFirestore).mock.calls[1]).toEqual(['dish', ['2026-11-10', '2026-11-20'], 4])
 })
 
 it('merges into a day already cooked and puts the card back when saving fails', async () => {
   admin.isAdmin = true
   vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T01:00:00Z'))
   vi.mocked(loadRecipesFromFirestore).mockResolvedValue([dish] as never)
-  vi.mocked(updateRecipeInFirestore).mockRejectedValueOnce(new Error('offline'))
+  vi.mocked(updateRecipeCookingDatesInFirestore).mockRejectedValueOnce(new Error('offline'))
   await showCalendar()
   await dragDish(/2026년 11월 10일/, /2026년 11월 12일/)
   expect(screen.getByRole('alert').textContent).toContain('옮기지 못했어요')
   expect(within(dayCell(/2026년 11월 10일/)).getByRole('link', { name: 'moving dish' })).toBeTruthy()
   expect(within(dayCell(/2026년 11월 12일/)).queryByRole('link', { name: 'moving dish' })).toBeNull()
   await dragDish(/2026년 11월 10일/, /2026년 11월 20일/)
-  expect(vi.mocked(updateRecipeInFirestore).mock.calls[1][0]).toMatchObject({ cookedDates: ['2026-11-20'] })
+  expect(vi.mocked(updateRecipeCookingDatesInFirestore).mock.calls[1]).toEqual(['dish', ['2026-11-20'], 3])
 })

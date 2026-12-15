@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import { useAdmin } from '../context/AdminContext'
 import { recipes as staticRecipes } from '../data/recipe'
-import { loadRecipesFromFirestore, mergeStaticAndFirestoreRecipes, updateRecipeInFirestore } from '../services/recipeService'
+import { loadRecipesFromFirestore, mergeStaticAndFirestoreRecipes, updateRecipeCookingDatesInFirestore } from '../services/recipeService'
 import { Toast, useToast } from '../components/feedback/Toast'
 import { getRecipeDisplayName } from '../utils/displayNames'
 import { recipeCookingDates, recipeCookingHistory } from '../utils/recipeCookingDates'
@@ -88,7 +88,7 @@ export function CalendarPage() {
     moving.current = true
     setRecipes(current => current.map(value => value.id === id ? changed : value))
     try {
-      await updateRecipeInFirestore(changed)
+      await updateRecipeCookingDatesInFirestore(id, nextDates, recipe.revision ?? 0)
       setRecipes(current => current.map(value => value.id === id ? { ...value, revision: (recipe.revision ?? 0) + 1 } : value))
       const name = getRecipeDisplayName(recipe, language)
       moving.current = false

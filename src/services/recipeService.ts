@@ -157,6 +157,19 @@ export async function updateRecipeInFirestore(recipe: Recipe): Promise<void> {
   await writeRecipeWithUniqueNames(id, { ...data, name: recipe.name.trim(), nameKo: recipe.nameKo.trim() }, recipe.revision ?? 0, recipe.revision !== undefined)
 }
 
+// Changes only the cooking dates (used by the calendar drag). Unlike a full save it does not need the
+// ingredient catalog, and the name scan is skipped because no name changes.
+export async function updateRecipeCookingDatesInFirestore(id: string, cookedDates: string[], expectedRevision: number): Promise<void> {
+  const history = recipeCookingHistory({ cookedDates })
+  await runTransaction(db, async transaction => {
+    const recipeRef = doc(db, COLLECTION, id)
+    const current = (await transaction.get(recipeRef)).data()
+    if (!current || current.deleted) throw Object.assign(new Error('This recipe was deleted.'), { code: 'recipe/deleted' })
+    if ((current.revision ?? 0) !== expectedRevision) throw Object.assign(new Error('This recipe changed in another session.'), { code: 'recipe/conflict' })
+    transaction.update(recipeRef, { ...history, revision: expectedRevision + 1 })
+  })
+}
+
 export async function deleteRecipeFromFirestore(id: string, expectedRevision?: number): Promise<void> {
   await runTransaction(db, async transaction => {
     const guardRef = doc(db, COLLECTION, NAME_GUARD)
