@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
 import { useAdmin } from '../context/AdminContext'
 import { recipes as staticRecipes } from '../data/recipe'
-import { loadRecipesFromFirestore, mergeStaticAndFirestoreRecipes } from '../services/recipeService'
+import { loadRecipesFromFirestore, mergeStaticAndFirestoreRecipes, updateRecipeInFirestore } from '../services/recipeService'
+import { Toast, useToast } from '../components/feedback/Toast'
 import { getRecipeDisplayName } from '../utils/displayNames'
-import { recipeCookingDates } from '../utils/recipeCookingDates'
+import { recipeCookingDates, recipeCookingHistory } from '../utils/recipeCookingDates'
 import type { Recipe } from '../types'
 import { FoodImage } from '../components/FoodImage'
 import { resolveRecipeImage } from '../utils/recipeImage'
@@ -15,14 +16,17 @@ import { Button } from '../components/ui/button'
 import { calendarDateKey, calendarMonthDays, calendarToday, shiftCalendarMonth } from '../utils/calendar'
 import './CalendarPage.css'
 
-function CalendarRecipeLink({ recipe }: { recipe: Recipe }) {
+type DragHandlers = { onDragStart: (event: DragEvent<HTMLAnchorElement>) => void; onDragEnd: () => void; dragging: boolean }
+
+function CalendarRecipeLink({ recipe, drag }: { recipe: Recipe; drag?: DragHandlers }) {
   const { language } = useLanguage()
   const name = getRecipeDisplayName(recipe, language)
   const image = resolveRecipeImage(recipe)
   const [failedImage, setFailedImage] = useState<string>()
   // A day cell shows only the name when its photo cannot be loaded.
   const showPhoto = !!image && image !== failedImage
-  return <Link to={`/recipe/${encodeURIComponent(recipe.id)}`} title={name} className={showPhoto ? 'has-photo' : undefined}>
+  const className = [showPhoto ? 'has-photo' : '', drag?.dragging ? 'is-dragging' : ''].filter(Boolean).join(' ') || undefined
+  return <Link to={`/recipe/${encodeURIComponent(recipe.id)}`} title={name} className={className} draggable={drag ? true : undefined} onDragStart={drag?.onDragStart} onDragEnd={drag?.onDragEnd}>
     {showPhoto && <span className="calendar-recipe-thumbnail"><FoodImage src={image} alt="" onError={() => setFailedImage(image)} /></span>}
     <span className="calendar-recipe-name"><span className="calendar-recipe-name-text">{name}</span></span>
   </Link>
@@ -39,6 +43,12 @@ export function CalendarPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const { toast, showToast, closeToast } = useToast()
+  const [dragging, setDragging] = useState<{ id: string; from: string } | null>(null)
+  const [dropTarget, setDropTarget] = useState<string>()
+  const recipesRef = useRef(recipes)
+  recipesRef.current = recipes
+  const moving = useRef(false)
   useEffect(() => {
     let active = true
     setLoading(true); setError(false)
@@ -68,6 +78,26 @@ export function CalendarPage() {
   const days = calendarMonthDays(month)
   const weekdays = ko ? ['일', '월', '화', '수', '목', '금', '토'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   function goToday() { const value = calendarToday(); setToday(value); setMonth(shiftCalendarMonth(value, 0)) }
+  const shortDate = (key: string) => new Intl.DateTimeFormat(locale, { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`))
+  // Moves one cooking date of a recipe to another day (admin only). The card moves at once and goes back if saving fails.
+  async function moveCooking(id: string, from: string, to: string, undo = false) {
+    const recipe = recipesRef.current.find(value => value.id === id)
+    if (!recipe || from === to || moving.current) return
+    const nextDates = [...new Set([...recipeCookingDates(recipe).filter(date => date !== from), to])].sort()
+    const changed = { ...recipe, ...recipeCookingHistory({ cookedDates: nextDates }) }
+    moving.current = true
+    setRecipes(current => current.map(value => value.id === id ? changed : value))
+    try {
+      await updateRecipeInFirestore(changed)
+      setRecipes(current => current.map(value => value.id === id ? { ...value, revision: (recipe.revision ?? 0) + 1 } : value))
+      const name = getRecipeDisplayName(recipe, language)
+      moving.current = false
+      showToast(ko ? `${name}: ${shortDate(from)} → ${shortDate(to)}로 옮겼어요.` : `${name}: moved ${shortDate(from)} → ${shortDate(to)}.`, 'success', undo ? undefined : { label: ko ? '되돌리기' : 'Undo', onClick: () => { void moveCooking(id, to, from, true) } })
+    } catch {
+      setRecipes(current => current.map(value => value.id === id ? recipe : value))
+      showToast(ko ? '날짜를 옮기지 못했어요. 다시 시도해 주세요.' : 'Could not move the date. Please try again.', 'error')
+    } finally { moving.current = false }
+  }
   const toggle = (key: string) => setExpanded(current => {
     const next = new Set(current)
     if (!next.delete(key)) next.add(key)
@@ -93,16 +123,25 @@ export function CalendarPage() {
           const currentMonth = date.getUTCMonth() === month.getUTCMonth()
           const entries = !loading && !error ? recipesByDate.get(key) ?? [] : []
           const open = expanded.has(key)
-          return <td key={key} className={currentMonth ? '' : 'is-outside'}>
+          const canDrop = !!dragging && dragging.from !== key
+          return <td key={key} className={[currentMonth ? '' : 'is-outside', canDrop && dropTarget === key ? 'is-drop-target' : ''].filter(Boolean).join(' ')}
+            onDragOver={canDrop ? event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; if (dropTarget !== key) setDropTarget(key) } : undefined}
+            onDragLeave={canDrop ? event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropTarget(undefined) } : undefined}
+            onDrop={canDrop ? event => { event.preventDefault(); const { id, from } = dragging; setDragging(null); setDropTarget(undefined); void moveCooking(id, from, key) } : undefined}>
             <div className="calendar-day-header" aria-current={key === todayKey ? 'date' : undefined}>
               <span className="sr-only">{fullDate(date)}</span>
               <span aria-hidden="true" className={`calendar-day-number${key === todayKey ? ' is-today' : ''}`}>{date.getUTCDate()}</span>
             </div>
-            {!!entries.length && <ul className="calendar-day-recipes">{(open ? entries : entries.slice(0, 3)).map(recipe => <li key={recipe.id}><CalendarRecipeLink recipe={recipe} /></li>)}</ul>}
+            {!!entries.length && <ul className="calendar-day-recipes">{(open ? entries : entries.slice(0, 3)).map(recipe => <li key={recipe.id}><CalendarRecipeLink recipe={recipe} drag={isAdmin ? {
+              dragging: dragging?.id === recipe.id && dragging.from === key,
+              onDragStart: event => { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', recipe.id); setDragging({ id: recipe.id, from: key }) },
+              onDragEnd: () => { setDragging(null); setDropTarget(undefined) },
+            } : undefined} /></li>)}</ul>}
             {entries.length > 3 && <button type="button" className="calendar-more" aria-expanded={open} aria-label={ko ? `${fullDate(date)} 요리 ${entries.length}개 ${open ? '접기' : '모두 보기'}` : open ? `Show fewer recipes for ${fullDate(date)}` : `Show all ${entries.length} recipes for ${fullDate(date)}`} onClick={() => toggle(key)}>{open ? (ko ? '접기' : 'Show less') : (ko ? `+${entries.length - 3}개 더 보기` : `+${entries.length - 3} more`)}</button>}
           </td>
         })}</tr>)}</tbody>
       </table>
+      {toast && <Toast {...toast} onClose={closeToast} />}
     </div>
   </div>
 }

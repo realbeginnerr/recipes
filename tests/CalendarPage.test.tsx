@@ -1,15 +1,16 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { CalendarPage } from '../src/pages/CalendarPage'
 import { calendarDateKey, calendarMonthDays, calendarToday, shiftCalendarMonth } from '../src/utils/calendar'
-import { loadRecipesFromFirestore } from '../src/services/recipeService'
+import { loadRecipesFromFirestore, updateRecipeInFirestore } from '../src/services/recipeService'
 import type { Recipe } from '../src/types'
 
-vi.mock('../src/context/LanguageContext', () => ({ useLanguage: () => ({ language: 'ko' }) }))
-vi.mock('../src/context/AdminContext', () => ({ useAdmin: () => ({ isAdmin: false }) }))
-vi.mock('../src/services/recipeService', () => ({ loadRecipesFromFirestore: vi.fn(), mergeStaticAndFirestoreRecipes: (_static: Recipe[], documents: Recipe[]) => documents }))
-beforeEach(() => { vi.clearAllMocks(); vi.mocked(loadRecipesFromFirestore).mockResolvedValue([]) })
+vi.mock('../src/context/LanguageContext', () => ({ useLanguage: () => ({ language: 'ko' }), useUiCopy: () => (text: string) => text }))
+const admin = vi.hoisted(() => ({ isAdmin: false }))
+vi.mock('../src/context/AdminContext', () => ({ useAdmin: () => admin }))
+vi.mock('../src/services/recipeService', () => ({ loadRecipesFromFirestore: vi.fn(), updateRecipeInFirestore: vi.fn(), mergeStaticAndFirestoreRecipes: (_static: Recipe[], documents: Recipe[]) => documents }))
+beforeEach(() => { vi.clearAllMocks(); admin.isAdmin = false; vi.mocked(loadRecipesFromFirestore).mockResolvedValue([]); vi.mocked(updateRecipeInFirestore).mockResolvedValue(undefined) })
 afterEach(() => vi.useRealTimers())
 const dayCell = (date: RegExp) => screen.getByText(date, { selector: '.sr-only' }).closest('td')!
 async function showCalendar() { await act(async () => { render(<MemoryRouter><CalendarPage /></MemoryRouter>) }) }
@@ -108,4 +109,47 @@ it('expands a busy day inside its own cell and folds it again', async () => {
   expect(within(cell).getAllByRole('link')).toHaveLength(5)
   fireEvent.click(within(cell).getByRole('button', { name: /접기/ }))
   expect(within(cell).getAllByRole('link')).toHaveLength(3)
+})
+
+const dish = { id: 'dish', name: 'Dish', nameKo: 'moving dish', imageUrl: '', items: [], revision: 3, cookedDates: ['2026-11-10', '2026-11-20'] }
+const dataTransfer = { setData: vi.fn(), effectAllowed: '', dropEffect: '' }
+async function dragDish(from: RegExp, to: RegExp) {
+  const card = within(dayCell(from)).getByRole('link', { name: 'moving dish' })
+  fireEvent.dragStart(card, { dataTransfer })
+  const target = dayCell(to)
+  fireEvent.dragOver(target, { dataTransfer })
+  await act(async () => { fireEvent.drop(target, { dataTransfer }) })
+}
+
+it('lets only the admin drag a card to another day and saves the moved date', async () => {
+  vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T01:00:00Z'))
+  vi.mocked(loadRecipesFromFirestore).mockResolvedValue([dish] as never)
+  await showCalendar()
+  expect(within(dayCell(/2026년 11월 10일/)).getByRole('link', { name: 'moving dish' }).getAttribute('draggable')).toBeNull()
+  vi.useRealTimers()
+  cleanup()
+  admin.isAdmin = true
+  vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T01:00:00Z'))
+  await showCalendar()
+  await dragDish(/2026년 11월 10일/, /2026년 11월 12일/)
+  expect(updateRecipeInFirestore).toHaveBeenCalledTimes(1)
+  expect(vi.mocked(updateRecipeInFirestore).mock.calls[0][0]).toMatchObject({ id: 'dish', cookedDates: ['2026-11-12', '2026-11-20'], lastCookedAt: '2026-11-20' })
+  expect(within(dayCell(/2026년 11월 12일/)).getByRole('link', { name: 'moving dish' })).toBeTruthy()
+  expect(within(dayCell(/2026년 11월 10일/)).queryByRole('link', { name: 'moving dish' })).toBeNull()
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: '되돌리기' })) })
+  expect(vi.mocked(updateRecipeInFirestore).mock.calls[1][0]).toMatchObject({ cookedDates: ['2026-11-10', '2026-11-20'], revision: 4 })
+})
+
+it('merges into a day already cooked and puts the card back when saving fails', async () => {
+  admin.isAdmin = true
+  vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T01:00:00Z'))
+  vi.mocked(loadRecipesFromFirestore).mockResolvedValue([dish] as never)
+  vi.mocked(updateRecipeInFirestore).mockRejectedValueOnce(new Error('offline'))
+  await showCalendar()
+  await dragDish(/2026년 11월 10일/, /2026년 11월 12일/)
+  expect(screen.getByRole('alert').textContent).toContain('옮기지 못했어요')
+  expect(within(dayCell(/2026년 11월 10일/)).getByRole('link', { name: 'moving dish' })).toBeTruthy()
+  expect(within(dayCell(/2026년 11월 12일/)).queryByRole('link', { name: 'moving dish' })).toBeNull()
+  await dragDish(/2026년 11월 10일/, /2026년 11월 20일/)
+  expect(vi.mocked(updateRecipeInFirestore).mock.calls[1][0]).toMatchObject({ cookedDates: ['2026-11-20'] })
 })

@@ -45,3 +45,6 @@
   .calendar-day-recipes .calendar-recipe-name { padding: 4px; }
   .calendar-day-recipes a.has-photo .calendar-recipe-name { padding: 2px 3px; font-size: 10px; line-height: 1.25; }
 }
+.calendar-day-recipes a[draggable="true"] { cursor: grab; }
+.calendar-day-recipes a.is-dragging { opacity: 0.4; }
+.cooking-calendar td.is-drop-target { background: #eef4ef; box-shadow: inset 0 0 0 2px #255a46; }
