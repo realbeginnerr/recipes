@@ -1,0 +1,14 @@
+.cooking-dialog { max-height: 85vh; grid-template-rows: auto minmax(0, 1fr); }
+.cooking-dialog__picker, .cooking-dialog__form { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.cooking-dialog__form { overflow-y: auto; padding: 2px; }
+.cooking-dialog__list { list-style: none; margin: 0; padding: 0; min-height: 80px; max-height: 45vh; overflow-y: auto; border-block: 1px solid #e5eae9; }
+.cooking-dialog__list label { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; min-height: 48px; padding: 6px 4px; cursor: pointer; }
+.cooking-dialog__list label:hover, .cooking-dialog__list label:focus-within { background: #eef4ef; }
+.cooking-dialog__list input { grid-row: span 2; width: 18px; height: 18px; accent-color: #255a46; }
+.cooking-dialog__list label:has(input:disabled) { cursor: default; opacity: 0.55; }
+.cooking-dialog__name { color: #122b22; font-size: 14px; }
+.cooking-dialog__meta, .cooking-dialog__hint { margin: 0; color: #596b64; font-size: 12px; }
+.cooking-dialog__form label { display: grid; gap: 6px; font-size: 14px; color: #122b22; }
+.cooking-dialog__form select { height: 40px; padding-inline: 8px; border: 1px solid #cfd8d4; border-radius: 8px; background: #fff; }
+.cooking-dialog__error { margin: 0; color: #b42318; font-size: 13px; }
+.cooking-dialog__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }

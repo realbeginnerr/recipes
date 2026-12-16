@@ -1,6 +1,6 @@
 import type { RecipeImage, RecipeProductTag } from '../types/shoppable'
 import { reconcileRecipeGallery } from '../utils/recipeGallery'
-import { recipeCookingHistory } from '../utils/recipeCookingDates'
+import { recipeCookingDates, recipeCookingHistory } from '../utils/recipeCookingDates'
 import {
   collection,
   doc,
@@ -167,6 +167,28 @@ export async function updateRecipeCookingDatesInFirestore(id: string, cookedDate
     if (!current || current.deleted) throw Object.assign(new Error('This recipe was deleted.'), { code: 'recipe/deleted' })
     if ((current.revision ?? 0) !== expectedRevision) throw Object.assign(new Error('This recipe changed in another session.'), { code: 'recipe/conflict' })
     transaction.update(recipeRef, { ...history, revision: expectedRevision + 1 })
+  })
+}
+
+// Adds (cooked) or removes one cooking date on several recipes at once (calendar registration and its undo).
+// It works on the stored dates, so no revision check is needed. Returns only the recipes it changed.
+export async function setRecipesCookingDateInFirestore(ids: string[], date: string, cooked: boolean): Promise<{ id: string; cookedDates: string[]; revision: number }[]> {
+  return runTransaction(db, async transaction => {
+    const refs = ids.map(id => doc(db, COLLECTION, id))
+    const snapshots = await Promise.all(refs.map(ref => transaction.get(ref)))
+    const changed: { id: string; cookedDates: string[]; revision: number }[] = []
+    snapshots.forEach((snapshot, index) => {
+      const current = snapshot.data()
+      if (!current || current.deleted) throw Object.assign(new Error('This recipe was deleted.'), { code: 'recipe/deleted' })
+      const dates = recipeCookingDates(current)
+      if (dates.includes(date) === cooked) return
+      const history = recipeCookingHistory({ cookedDates: cooked ? [...dates, date] : dates.filter(value => value !== date) })
+      const revision = (current.revision ?? 0) + 1
+      // Firestore rejects undefined, which is the last date of an emptied history.
+      transaction.update(refs[index], { cookedDates: history.cookedDates, lastCookedAt: history.lastCookedAt ?? '', revision })
+      changed.push({ id: ids[index], cookedDates: history.cookedDates, revision })
+    })
+    return changed
   })
 }
 

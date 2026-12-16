@@ -3,13 +3,13 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { CalendarPage } from '../src/pages/CalendarPage'
 import { calendarDateKey, calendarMonthDays, calendarToday, shiftCalendarMonth } from '../src/utils/calendar'
-import { loadRecipesFromFirestore, updateRecipeCookingDatesInFirestore } from '../src/services/recipeService'
+import { loadRecipesFromFirestore, saveRecipeToFirestore, setRecipesCookingDateInFirestore, updateRecipeCookingDatesInFirestore } from '../src/services/recipeService'
 import type { Recipe } from '../src/types'
 
 vi.mock('../src/context/LanguageContext', () => ({ useLanguage: () => ({ language: 'ko' }), useUiCopy: () => (text: string) => text }))
 const admin = vi.hoisted(() => ({ isAdmin: false }))
 vi.mock('../src/context/AdminContext', () => ({ useAdmin: () => admin }))
-vi.mock('../src/services/recipeService', () => ({ loadRecipesFromFirestore: vi.fn(), updateRecipeCookingDatesInFirestore: vi.fn(), mergeStaticAndFirestoreRecipes: (_static: Recipe[], documents: Recipe[]) => documents }))
+vi.mock('../src/services/recipeService', () => ({ loadRecipesFromFirestore: vi.fn(), updateRecipeCookingDatesInFirestore: vi.fn(), setRecipesCookingDateInFirestore: vi.fn(), saveRecipeToFirestore: vi.fn(), mergeStaticAndFirestoreRecipes: (_static: Recipe[], documents: Recipe[]) => documents }))
 beforeEach(() => { vi.clearAllMocks(); admin.isAdmin = false; vi.mocked(loadRecipesFromFirestore).mockResolvedValue([]); vi.mocked(updateRecipeCookingDatesInFirestore).mockResolvedValue(undefined) })
 afterEach(() => vi.useRealTimers())
 const dayCell = (date: RegExp) => screen.getByText(date, { selector: '.sr-only' }).closest('td')!
@@ -152,4 +152,63 @@ it('merges into a day already cooked and puts the card back when saving fails', 
   expect(within(dayCell(/2026년 11월 12일/)).queryByRole('link', { name: 'moving dish' })).toBeNull()
   await dragDish(/2026년 11월 10일/, /2026년 11월 20일/)
   expect(vi.mocked(updateRecipeCookingDatesInFirestore).mock.calls[1]).toEqual(['dish', ['2026-11-20'], 3])
+})
+
+const stored = [
+  { id: 'old', name: 'Old', nameKo: '오래된 요리', imageUrl: '', items: [], revision: 1, cookedDates: ['2026-01-05'] },
+  { id: 'new', name: 'New', nameKo: '최근 요리', imageUrl: '', items: [], revision: 2, cookedDates: ['2026-11-05'] },
+  { id: 'there', name: 'There', nameKo: '이미 있는 요리', imageUrl: '', items: [], revision: 1, cookedDates: ['2026-11-12'] },
+]
+async function openRegistration() {
+  admin.isAdmin = true
+  vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T01:00:00Z'))
+  vi.mocked(loadRecipesFromFirestore).mockResolvedValue(stored as never)
+  await showCalendar()
+  vi.useRealTimers()
+  fireEvent.click(dayCell(/2026년 11월 12일/))
+  await act(async () => { fireEvent.click(within(dayCell(/2026년 11월 12일/)).getByRole('button', { name: /요리 추가/ })) })
+  return screen.getByRole('dialog')
+}
+
+it('offers no registration to visitors', async () => {
+  vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T01:00:00Z'))
+  await showCalendar()
+  fireEvent.click(dayCell(/2026년 11월 12일/))
+  expect(screen.queryByRole('button', { name: /요리 (등록|추가)/ })).toBeNull()
+})
+
+it('lets the admin register several recipes on a tapped day and undo it', async () => {
+  vi.mocked(setRecipesCookingDateInFirestore).mockImplementation(async (ids, date, cooked) => ids.map(id => ({ id, cookedDates: cooked ? [date] : [], revision: 9 })))
+  const dialog = await openRegistration()
+  const boxes = within(dialog).getAllByRole('checkbox') as HTMLInputElement[]
+  // Longest not cooked first; the one already on this day is checked and locked.
+  expect(boxes.map(box => box.closest('label')!.querySelector('.cooking-dialog__name')!.textContent)).toEqual(['오래된 요리', '최근 요리', '이미 있는 요리'])
+  expect(boxes[2].disabled).toBe(true)
+  fireEvent.click(boxes[0]); fireEvent.click(boxes[1])
+  await act(async () => { fireEvent.click(within(dialog).getByRole('button', { name: '2개 등록' })) })
+  expect(setRecipesCookingDateInFirestore).toHaveBeenCalledWith(['old', 'new'], '2026-11-12', true)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(within(dayCell(/2026년 11월 12일/)).getAllByRole('link')).toHaveLength(3)
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: '되돌리기' })) })
+  expect(setRecipesCookingDateInFirestore).toHaveBeenLastCalledWith(['old', 'new'], '2026-11-12', false)
+  expect(within(dayCell(/2026년 11월 12일/)).getAllByRole('link')).toHaveLength(1)
+})
+
+it('keeps the dialog open when saving fails', async () => {
+  vi.mocked(setRecipesCookingDateInFirestore).mockRejectedValueOnce(new Error('offline'))
+  const dialog = await openRegistration()
+  fireEvent.click(within(dialog).getAllByRole('checkbox')[0])
+  await act(async () => { fireEvent.click(within(dialog).getByRole('button', { name: '1개 등록' })) })
+  expect(within(screen.getByRole('dialog')).getByRole('alert').textContent).toContain('등록하지 못했어요')
+})
+
+it('adds a new recipe from the search text and registers it on that day', async () => {
+  vi.mocked(saveRecipeToFirestore).mockResolvedValue('made')
+  const dialog = await openRegistration()
+  fireEvent.change(within(dialog).getByRole('searchbox'), { target: { value: '새 국수' } })
+  expect(within(dialog).queryAllByRole('checkbox')).toHaveLength(0)
+  fireEvent.click(within(dialog).getByRole('button', { name: '+ 새 레시피 추가' }))
+  await act(async () => { fireEvent.click(within(dialog).getByRole('button', { name: '추가하고 이 날짜에 등록' })) })
+  expect(vi.mocked(saveRecipeToFirestore).mock.calls[0][0]).toMatchObject({ nameKo: '새 국수', categories: ['한식'], items: [], cookedDates: ['2026-11-12'] })
+  expect(within(dayCell(/2026년 11월 12일/)).getByRole('link', { name: '새 국수' }).getAttribute('href')).toBe('/recipe/made')
 })
