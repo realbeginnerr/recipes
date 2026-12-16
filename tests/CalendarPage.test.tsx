@@ -59,6 +59,7 @@ it('shows a recipe on every cooking date, includes legacy dates, and links to de
   const cell = dayCell(/2026년 11월 10일/)
   expect(within(cell).getAllByRole('link', { name: '새우 볶음 우동' })).toHaveLength(1)
   expect(within(cell).getByRole('link', { name: '새우 볶음 우동' }).getAttribute('href')).toBe('/recipe/udon')
+  expect(within(cell).getByRole('link', { name: '새우 볶음 우동' }).getAttribute('target')).toBe('_blank')
   expect(within(cell).getByRole('link', { name: '기존 날짜 요리' })).toBeTruthy()
   expect(screen.queryByText('비공개 요리')).toBeNull()
   expect(screen.queryByText('기록 지운 요리')).toBeNull()

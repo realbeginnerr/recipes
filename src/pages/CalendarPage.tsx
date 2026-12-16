@@ -27,7 +27,7 @@ function CalendarRecipeLink({ recipe, drag }: { recipe: Recipe; drag?: DragHandl
   // A day cell shows only the name when its photo cannot be loaded.
   const showPhoto = !!image && image !== failedImage
   const className = [showPhoto ? 'has-photo' : '', drag?.dragging ? 'is-dragging' : ''].filter(Boolean).join(' ') || undefined
-  return <Link to={`/recipe/${encodeURIComponent(recipe.id)}`} title={name} className={className} draggable={drag ? true : undefined} onDragStart={drag?.onDragStart} onDragEnd={drag?.onDragEnd}>
+  return <Link to={`/recipe/${encodeURIComponent(recipe.id)}`} title={name} target="_blank" rel="noopener noreferrer" className={className} draggable={drag ? true : undefined} onDragStart={drag?.onDragStart} onDragEnd={drag?.onDragEnd}>
     {showPhoto && <span className="calendar-recipe-thumbnail"><FoodImage src={image} alt="" onError={() => setFailedImage(image)} /></span>}
     <span className="calendar-recipe-name"><span className="calendar-recipe-name-text">{name}</span></span>
   </Link>
@@ -57,7 +57,8 @@ export function CalendarPage() {
   const [storedIds, setStoredIds] = useState<ReadonlySet<string>>(new Set())
   useEffect(() => {
     let active = true
-    setLoading(true); setError(false)
+    // Coming back from a recipe tab refreshes the records without blanking the calendar.
+    setLoading(recipesRef.current.length === 0); setError(false)
     loadRecipesFromFirestore().then(documents => {
       if (active) setStoredIds(new Set(documents.map(document => document.id ?? '')))
       if (active) setRecipes(mergeStaticAndFirestoreRecipes(staticRecipes, documents).filter(recipe => isAdmin || !recipe.hidden))
