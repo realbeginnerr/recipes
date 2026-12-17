@@ -31,8 +31,8 @@ export function App() {
       {/* Opened as its own window from a recipe photo, so it has no header or footer. */}
       <Route path="recipe/:id/photo" element={<AdminProvider><LanguageProvider><Suspense fallback={null}><RecipePhotoPage /></Suspense></LanguageProvider></AdminProvider>} />
       <Route element={<Layout />}>
-        {/* The site opens on the recipe list; the service story lives at /about (2026-12-06). */}
-        <Route index element={<Navigate to="/recipes" replace />} />
+        {/* The site opens on the calendar; the service story lives at /about. */}
+        <Route index element={<Navigate to="/calendar" replace />} />
         <Route path="admin" element={<AddPagePasswordGate key="admin"><AdminPage /></AddPagePasswordGate>} />
         <Route path="recipes" element={<RecipePage key="recipes" />} />
         <Route path="blending-tea" element={<ShopPage />} />
