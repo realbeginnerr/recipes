@@ -86,17 +86,17 @@ it('reports a failed load and supports retry', async () => {
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
-it('puts the name on the day-cell photo and drops the photo area when it cannot load', async () => {
+it('keeps the same card and name band when the photo cannot load', async () => {
   vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T01:00:00Z'))
   const recipe = { id: 'photo', name: 'Photo', nameKo: 'photo dish', imageUrl: 'https://example.com/photo.jpg', items: [], cookedDates: ['2026-11-10'] }
   vi.mocked(loadRecipesFromFirestore).mockResolvedValueOnce([recipe] as never)
   await showCalendar()
   const cell = dayCell(/2026.* 11.* 10/)
   const link = within(cell).getByRole('link', { name: 'photo dish' })
-  expect(link.className).toBe('has-photo')
   fireEvent.error(link.querySelector('img')!)
-  expect(link.querySelector('.calendar-recipe-thumbnail')).toBeNull()
-  expect(link.className).toBe('')
+  expect(link.querySelector('img')).toBeNull()
+  expect(link.querySelector('.calendar-recipe-thumbnail')).toBeTruthy()
+  expect(link.querySelector('.calendar-recipe-name')?.textContent).toBe('photo dish')
   expect(link.textContent).toBe('photo dish')
 })
 

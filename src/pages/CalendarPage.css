@@ -22,9 +22,9 @@
 .calendar-day-recipes .calendar-recipe-thumbnail { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
 .calendar-day-recipes .calendar-recipe-name { padding: 6px; }
 .calendar-day-recipes .calendar-recipe-name-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-/* With a photo the name sits on the bottom edge of the thumbnail, over a half-transparent black band. */
-.calendar-day-recipes a.has-photo { position: relative; }
-.calendar-day-recipes a.has-photo .calendar-recipe-name { position: absolute; inset: auto 0 0 0; padding: 4px 6px; background: rgb(0 0 0 / 50%); color: #FFFFFF; line-height: 1.35; }
+/* The name sits on the bottom edge of the thumbnail area, over a half-transparent black band, with or without a photo. */
+.calendar-day-recipes a { position: relative; }
+.calendar-day-recipes a .calendar-recipe-name { position: absolute; inset: auto 0 0 0; padding: 4px 6px; background: rgb(0 0 0 / 50%); color: #FFFFFF; line-height: 1.35; }
 .calendar-day-recipes a:hover { text-decoration: underline; }
 .cooking-calendar .calendar-more { width: 100%; min-height: 32px; padding: 4px 10px 8px; border: 0; background: transparent; color: #596b64; font-size: 12px; text-align: left; cursor: pointer; }
 .cooking-calendar .calendar-more:hover { background: #f6f8f5; }
@@ -43,7 +43,7 @@
   .calendar-day-header { padding: 4px; }
   .calendar-day-recipes a { font-size: 11px; }
   .calendar-day-recipes .calendar-recipe-name { padding: 4px; }
-  .calendar-day-recipes a.has-photo .calendar-recipe-name { padding: 2px 3px; font-size: 10px; line-height: 1.25; }
+  .calendar-day-recipes a .calendar-recipe-name { padding: 2px 3px; font-size: 10px; line-height: 1.25; }
 }
 .calendar-day-recipes a[draggable="true"] { cursor: grab; }
 .calendar-day-recipes a.is-dragging { opacity: 0.4; }
