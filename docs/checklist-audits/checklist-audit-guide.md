@@ -4,7 +4,7 @@
 
 | 필요한 것 | 공통 문서 |
 | --- | --- |
-| 제작 전 결정 사항 | <a id="planning"></a>[PRD·Usability 체크리스트](../../../.claude/references/prd-usability-checklist.md) 1·2·7장 |
+| 제작 전 결정 사항 | <a id="planning"></a>[PRD·Usability 체크리스트](../../../.claude/references/prd-usability-checklist.md) 1·2·3장 |
 | 제작 중·후 검사 질문, 판정·우선순위·표 형식·파일명 | <a id="section-16"></a>[공통 디자인·UX 검수](../../../.claude/references/design-checklist.md) |
 
 ## 결과 기록
