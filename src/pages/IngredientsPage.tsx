@@ -15,6 +15,7 @@ import { ingredients as ingredientCache } from '../data/ingredientCache'
 import { recipes as staticRecipes } from '../data/recipe'
 import { ingredientPresentation } from '../data/ingredientPresentation'
 import { deleteIngredientFromFirestore, ingredientByName, loadIngredientsFromFirestore } from '../services/ingredientService'
+import { ingredientInUseMessage } from '../utils/ingredientUsage'
 import { loadRecipesFromFirestore, mergeStaticAndFirestoreRecipes } from '../services/recipeService'
 import type { Ingredient, Recipe } from '../types'
 import './RecipePage.css'
@@ -61,8 +62,8 @@ export function IngredientsPage() {
     try {
       await deleteIngredientFromFirestore(id)
       setIngredients(current => current.filter(ingredient => ingredient.id !== id))
-    } catch {
-      setDeleteError(ko ? '식재료를 삭제하지 못했습니다. 다시 시도해주세요.' : 'Unable to delete the ingredient. Please try again.')
+    } catch (error) {
+      setDeleteError(ingredientInUseMessage(error, ko) ?? (ko ? '식재료를 삭제하지 못했습니다. 다시 시도해주세요.' : 'Unable to delete the ingredient. Please try again.'))
     } finally {
       deletingIds.current.delete(id)
       setDeleting(new Set(deletingIds.current))

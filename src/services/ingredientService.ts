@@ -1,3 +1,4 @@
+import { ingredientInUseError } from '../utils/ingredientUsage'
 import { collection, addDoc, getDocs, setDoc, deleteDoc, doc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { cacheIngredient, removeCachedIngredient, ingredientById } from '../data/ingredientCache'
@@ -114,7 +115,16 @@ export async function updateIngredientInFirestore(
   registerIngredient({ id, ...ingredientData })
 }
 
+export async function assertIngredientsUnused(ids: string[]): Promise<void> {
+  if (!ids.length) return
+  const targets = new Set(ids)
+  const used = mergeStaticAndFirestoreRecipes(staticRecipes, await loadRecipesFromFirestore())
+    .filter(recipe => [...recipe.items, ...(recipe.sideItems ?? [])].some(item => targets.has(canonicalIngredientId(item.ingredientId))))
+  if (used.length) throw ingredientInUseError(used)
+}
+
 export async function deleteIngredientFromFirestore(id: string): Promise<void> {
+  await assertIngredientsUnused([id])
   await deleteDoc(doc(db, COLLECTION, id))
   for (const [key, val] of ingredientByName.entries()) {
     if (val.id === id) ingredientByName.delete(key)

@@ -7,6 +7,7 @@ import { useAdmin } from '../context/AdminContext'
 import { toTitleCase, getIngredientDisplayName, getRecipeDisplayName, getUnitDisplayName } from '../utils/displayNames'
 import { IngredientCsvTable } from '../components/IngredientCsvTable'
 import {
+  assertIngredientsUnused,
   loadIngredientsFromFirestore,
   saveIngredientToFirestore,
   updateIngredientInFirestore,
@@ -15,6 +16,7 @@ import {
   type FirestoreIngredient,
 } from '../services/ingredientService'
 import { loadRecipesFromFirestore, type FirestoreRecipe } from '../services/recipeService'
+import { ingredientInUseMessage } from '../utils/ingredientUsage'
 import { saveReport, loadReports, deleteReport, type IngredientReport } from '../services/reportService'
 import { Modal } from '../components/Modal'
 import { Input } from '@/components/ui/input'
@@ -188,6 +190,10 @@ export function IngredientsPage({ visibleIds }: { visibleIds?: string[] } = {}) 
   async function handleSave() {
     setSaving(true)
     try {
+      // Check removed rows before writing anything, so a blocked delete leaves the catalog untouched.
+      const keptIds = new Set(editRows.map((r) => r.id))
+      await assertIngredientsUnused(ingredients.filter((i) => !keptIds.has(i.id)).map((i) => i.id))
+
       // Update changed rows
       const original = new Map(ingredients.map((i) => [i.id, i]))
       for (const row of editRows) {
@@ -245,7 +251,9 @@ export function IngredientsPage({ visibleIds }: { visibleIds?: string[] } = {}) 
       setEditRows([])
       setNewRow(EMPTY_NEW)
     } catch (err) {
-      console.error(err)
+      const inUse = ingredientInUseMessage(err, isKo)
+      if (inUse) window.alert(inUse)
+      else console.error(err)
     } finally {
       setSaving(false)
     }

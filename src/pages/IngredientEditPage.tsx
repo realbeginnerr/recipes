@@ -19,6 +19,7 @@ import { ingredientPresentation } from '../data/ingredientPresentation'
 import { ingredientCategory } from '../utils/ingredientCategory'
 import { recipes as staticRecipes } from '../data/recipe'
 import {
+  assertIngredientsUnused,
   deleteIngredientFromFirestore,
   getIngredientById,
   loadIngredientsFromFirestore,
@@ -26,7 +27,8 @@ import {
   saveIngredientToFirestore,
   type FirestoreIngredient,
 } from '../services/ingredientService'
-import { convertToRecipe, loadRecipesFromFirestore, mergeStaticAndFirestoreRecipes } from '../services/recipeService'
+import { ingredientInUseMessage } from '../utils/ingredientUsage'
+import { loadRecipesFromFirestore, mergeStaticAndFirestoreRecipes } from '../services/recipeService'
 
 type IngredientDraft = Omit<FirestoreIngredient, 'id'>
 type NumericField = 'baseAmount' | 'carbs' | 'protein' | 'fat'
@@ -244,14 +246,9 @@ export function IngredientEditor({ mode }: { mode: 'create' | 'edit' }) {
     setSaving(true)
     setError('')
     try {
-      const firestoreRecipes = await loadRecipesFromFirestore()
-      const usedRecipes = [...staticRecipes, ...firestoreRecipes.map(convertToRecipe)]
-        .filter((recipe) => recipe.items.some((item) => item.ingredientId === id) || (recipe.sideItems ?? []).some((item) => item.ingredientId === id))
-      const uniqueRecipes = [...new Map(usedRecipes.map((recipe) => [recipe.id, recipe])).values()]
-      const usage = uniqueRecipes.length
-        ? `\n\n${isKo ? '사용 중인 레시피' : 'Recipes using this ingredient'}: ${uniqueRecipes.map((recipe) => isKo ? recipe.nameKo || recipe.name : recipe.name).join(', ')}\n${isKo ? '삭제하면 이 레시피의 영양 계산에서 재료가 빠집니다.' : 'Deleting it removes this ingredient from those nutrition calculations.'}`
-        : ''
-      const confirmed = window.confirm(`${isKo ? `'${draft.nameKo}' 식재료를 삭제할까요?` : `Delete '${draft.name}'?`}${usage}\n\n${isKo ? '이 작업은 되돌릴 수 없습니다.' : 'This action cannot be undone.'}`)
+      // A used ingredient cannot be deleted, so say which recipes use it before asking to confirm.
+      await assertIngredientsUnused([id])
+      const confirmed = window.confirm(`${isKo ? `'${draft.nameKo}' 식재료를 삭제할까요?` : `Delete '${draft.name}'?`}\n\n${isKo ? '이 작업은 되돌릴 수 없습니다.' : 'This action cannot be undone.'}`)
       if (!confirmed) return
       await deleteIngredientFromFirestore(id)
       navigate('/ingredients', { replace: true })
@@ -259,9 +256,9 @@ export function IngredientEditor({ mode }: { mode: 'create' | 'edit' }) {
       const code = typeof deleteError === 'object' && deleteError !== null && 'code' in deleteError
         ? String(deleteError.code)
         : ''
-      setError(code === 'permission-denied'
+      setError(ingredientInUseMessage(deleteError, isKo) ?? (code === 'permission-denied'
         ? (isKo ? '삭제 권한이 없습니다. 관리자 로그인과 Firestore 규칙을 확인해주세요.' : 'Delete permission denied. Check admin sign-in and Firestore rules.')
-        : (isKo ? `삭제하지 못했습니다${code ? ` (${code})` : ''}. 다시 시도해주세요.` : `Unable to delete${code ? ` (${code})` : ''}. Please try again.`))
+        : (isKo ? `삭제하지 못했습니다${code ? ` (${code})` : ''}. 다시 시도해주세요.` : `Unable to delete${code ? ` (${code})` : ''}. Please try again.`)))
     } finally {
       setSaving(false)
     }
