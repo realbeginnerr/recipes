@@ -6,7 +6,7 @@ import { LanguageProvider } from '../src/context/LanguageContext'
 import { SearchProvider } from '../src/context/SearchContext'
 
 const fixtures = vi.hoisted(() => Array.from({ length: 95 }, (_, i) => ({
-  id: `recipe-${i}`, name: `Dish ${i}`, nameKo: `요리 ${i}`, imageUrl: '', items: [], categories: ['한식'],
+  id: `recipe-${i}`, name: `Dish ${i}`, nameKo: `요리 ${i}`, imageUrl: '', items: [], categories: ['한식'], ...(i < 3 ? { cookedDates: ['2026-12-01'] } : {}),
 })))
 vi.mock('../src/data/recipe', () => ({ recipes: [] }))
 vi.mock('../src/services/recipeService', () => ({ loadRecipesFromFirestore: vi.fn(async () => fixtures), mergeStaticAndFirestoreRecipes: (_static: unknown, docs: unknown) => docs }))
@@ -64,4 +64,18 @@ it('restores category, expanded cards and scroll after returning from detail', a
   expect(screen.getByRole('button', { name: '한식', exact: true }).getAttribute('aria-pressed')).toBe('true')
   expect(screen.getAllByRole('link', { name: /^요리 \d+$/ })).toHaveLength(count)
   await waitFor(() => expect(scroll).toHaveBeenCalledWith(0, 420))
+})
+
+it('filters by cooked and not-yet-cooked recipes', async () => {
+  vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
+  render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
+  await screen.findByRole('button', { name: '레시피 더 보기' })
+  fireEvent.click(screen.getByRole('button', { name: '요리 해봤던 것' }))
+  await waitFor(() => expect(screen.getAllByRole('link', { name: /^요리 \d+$/ })).toHaveLength(3))
+  expect(screen.getAllByRole('link', { name: /^요리 \d+$/ }).map(link => link.getAttribute('href')).sort()).toEqual(['/recipe/recipe-0', '/recipe/recipe-1', '/recipe/recipe-2'])
+  fireEvent.click(screen.getByRole('button', { name: '아직 요리 전' }))
+  await waitFor(() => expect(screen.queryByRole('link', { name: '요리 0' })).toBeNull())
+  expect(screen.getByRole('link', { name: '요리 3' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: '전체', exact: true }))
+  await waitFor(() => expect(screen.getByRole('link', { name: '요리 0' })).toBeTruthy())
 })
