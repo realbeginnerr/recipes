@@ -23,12 +23,10 @@ function CalendarRecipeLink({ recipe, drag }: { recipe: Recipe; drag?: DragHandl
   const { language } = useLanguage()
   const name = getRecipeDisplayName(recipe, language)
   const image = resolveRecipeImage(recipe)
-  const [failedImage, setFailedImage] = useState<string>()
-  // Without a photo (or when it cannot be loaded) the card keeps the same shape and name band over a plain area.
-  const showPhoto = !!image && image !== failedImage
+  // Without a photo (or when it cannot be loaded) FoodImage shows the same placeholder as the recipe cards.
   const className = drag?.dragging ? 'is-dragging' : undefined
   return <Link to={`/recipe/${encodeURIComponent(recipe.id)}`} title={name} target="_blank" rel="noopener noreferrer" className={className} draggable={drag ? true : undefined} onDragStart={drag?.onDragStart} onDragEnd={drag?.onDragEnd}>
-    <span className="calendar-recipe-thumbnail">{showPhoto && <FoodImage src={image} alt="" onError={() => setFailedImage(image)} />}</span>
+    <span className="calendar-recipe-thumbnail"><FoodImage src={image} alt="" /></span>
     <span className="calendar-recipe-name"><span className="calendar-recipe-name-text">{name}</span></span>
   </Link>
 }
