@@ -66,8 +66,16 @@ const fillPairs6 = {
   '261210 라구소스 파스타 보정.png': '라구 소스',
   '261211 애플크럼블치즈파이 보정.png': '애플 크럼블 치즈케이크',
 }
+// Run 7 (12-19): 261219 날짜로 올린 사진. 호두파이 파일은 사진 속 재료가 피칸이라 피칸파이.
+const fillPairs7 = {
+  '261219_김치볶음밥.png': '김치볶음밥',
+  '261219_양송이버섯수프.png': '양송이 버섯 스프',
+  '261219_옥수수치즈크림소보로빵.png': '옥수수 크림치즈 소보루빵',
+  '261219_이북식닭다리찜.png': '이북식 찜닭',
+  '261219_호두파이.png': '피칸파이',
+}
 const replaceMode = process.argv.includes('--replace')
-const pairs = replaceMode ? replacePairs : process.argv.includes('--run6') ? fillPairs6 : process.argv.includes('--run5') ? fillPairs5 : process.argv.includes('--run4') ? fillPairs4 : process.argv.includes('--run3') ? fillPairs3 : fillPairs
+const pairs = replaceMode ? replacePairs : process.argv.includes('--run7') ? fillPairs7 : process.argv.includes('--run6') ? fillPairs6 : process.argv.includes('--run5') ? fillPairs5 : process.argv.includes('--run4') ? fillPairs4 : process.argv.includes('--run3') ? fillPairs3 : fillPairs
 
 const recipes = await loadRecipes()
 const byName = name => { const found = recipes.filter(recipe => recipe.nameKo === name); if (found.length !== 1) throw new Error(`Expected one recipe named ${name}, found ${found.length}`); return found[0] }
