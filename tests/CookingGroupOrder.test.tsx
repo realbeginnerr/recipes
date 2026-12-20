@@ -37,21 +37,18 @@ describe('authored cooking group order', () => {
   })
 })
 
-it('sorts quantities by grams within each group, preserving ties, duplicate rows and source indices', () => {
-  ingredientById.set('oil-test', { id: 'oil-test', name: 'Oil', baseAmount: 100, baseUnit: 'g', carbs: 0, protein: 0, fat: 100, conversions: { g: 1, T: 14 }, allowedUnits: ['g', 'T'] })
-  try {
-    const rows = [
-      { ingredientId: 'oil-test', amount: 2, unit: 'T' },
-      { ingredientId: 'flour-test', amount: 20, unit: 'g' },
-      { ingredientId: 'oil-test', amount: 28, unit: 'g' },
-      { ingredientId: 'missing-test', amount: 100, unit: '개' },
-      { ingredientId: 'water-test', amount: 300, unit: 'g' },
-    ]
-    const items = rows.map((row, index) => ({ ingredientId: row.ingredientId, defaultAmount: row.amount, defaultUnit: row.unit, cookingGroup: index === 4 ? '반죽' : '양념' }))
-    const groups = recipeCookingGroups(rows, items, ['반죽', '양념'])
-    expect(groups.map(group => group.name)).toEqual(['반죽', '양념'])
-    expect(groups[1].entries.map(entry => entry.index)).toEqual([0, 2, 1, 3])
-    rows[1].amount = 40
-    expect(recipeCookingGroups(rows, items)[0].entries.map(entry => entry.index)).toEqual([1, 0, 2, 3])
-  } finally { ingredientById.delete('oil-test') }
+it('sorts each unit by its own number within a group, without converting to grams', () => {
+  const rows = [
+    { ingredientId: 'water', amount: 700, unit: 'ml' },
+    { ingredientId: 'garlic', amount: 2, unit: 'T' },
+    { ingredientId: 'butter', amount: 30, unit: 'g' },
+    { ingredientId: 'salt', amount: 1, unit: '꼬집' },
+    { ingredientId: 'stock', amount: 3, unit: 'tbsp' },
+    { ingredientId: 'rice', amount: 150, unit: 'g' },
+    { ingredientId: 'onion', amount: 1, unit: '개' },
+    { ingredientId: 'water', amount: 5, unit: 't' },
+    { ingredientId: 'green', amount: 30, unit: 'g' },
+  ]
+  const items = rows.map(row => ({ ingredientId: row.ingredientId, defaultAmount: row.amount, defaultUnit: row.unit, cookingGroup: '양념' }))
+  expect(recipeCookingGroups(rows, items)[0].entries.map(entry => entry.index)).toEqual([5, 2, 8, 0, 4, 1, 7, 6, 3])
 })

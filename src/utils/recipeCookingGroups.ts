@@ -1,10 +1,13 @@
 import type { RecipeItem, RecipeRowState } from '../types'
-import { ingredientById } from '../data/ingredientCache'
+import { INGREDIENT_UNITS } from '../constants/ingredientUnits'
 
-function rowGrams(row: RecipeRowState) {
-  const factor = row.unit === 'g' ? 1 : ingredientById.get(row.ingredientId)?.conversions[row.unit]
-  const grams = row.amount * (factor ?? NaN)
-  return factor !== undefined && factor > 0 && Number.isFinite(grams) && grams >= 0 ? grams : -1
+// Rows are read unit by unit (no gram conversion): these units come first, any other unit follows.
+const unitOrder = ['g', 'ml', 'T', 't', '개', '줌', '꼬집', '컵', '캔', '팩', 'oz', 'lbs']
+
+function unitRank(unit: string) {
+  const name = INGREDIENT_UNITS.find(value => value.ko === unit || value.en === unit)?.ko ?? unit
+  const rank = unitOrder.indexOf(name)
+  return rank === -1 ? unitOrder.length : rank
 }
 
 export function cookingGroupOrder(items: { cookingGroup?: string }[], preferred: string[] = []) {
@@ -21,5 +24,5 @@ export function recipeCookingGroups(rows: RecipeRowState[], items: RecipeItem[],
     groups.get(name)!.push({ row, index })
   })
   return cookingGroupOrder(Array.from(groups.keys(), cookingGroup => ({ cookingGroup })), preferred)
-    .map(name => ({ name, entries: groups.get(name)!.sort((a, b) => rowGrams(b.row) - rowGrams(a.row) || a.index - b.index) }))
+    .map(name => ({ name, entries: groups.get(name)!.sort((a, b) => unitRank(a.row.unit) - unitRank(b.row.unit) || b.row.amount - a.row.amount || a.index - b.index) }))
 }
