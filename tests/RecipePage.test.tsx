@@ -95,3 +95,15 @@ it('offers oldest-cooked instead of registration-date sorts, keeping never-cooke
   await waitFor(() => expect(screen.getAllByRole('link', { name: /^요리 \d+$/ })[0].getAttribute('href')).toBe('/recipe/recipe-5'))
   expect(screen.getAllByRole('link', { name: /^요리 \d+$/ }).slice(0, 5).map(link => link.getAttribute('href'))).toEqual(['/recipe/recipe-5', '/recipe/recipe-4', '/recipe/recipe-0', '/recipe/recipe-1', '/recipe/recipe-2'])
 })
+
+it('shows only recipes without cooking dates when the checkbox is on', async () => {
+  vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
+  render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
+  await screen.findByRole('button', { name: '레시피 더 보기' })
+  const box = screen.getByRole('checkbox', { name: '요리 날짜 없는 것만 보기' })
+  fireEvent.click(box)
+  await waitFor(() => expect(screen.queryByRole('link', { name: '요리 0' })).toBeNull())
+  expect(screen.getByRole('status').textContent).toContain('90')
+  fireEvent.click(box)
+  await waitFor(() => expect(screen.getByRole('status').textContent).toContain('95'))
+})
