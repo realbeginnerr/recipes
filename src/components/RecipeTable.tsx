@@ -771,12 +771,12 @@ export function RecipeTable({
       {!isCollapsed && isEditing && (
         <div className="edit-inline__link-field">
           <span className="edit-inline__link-label">{language === 'ko' ? '요리한 날짜' : 'Dates I cooked this recipe'}</span>
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-x-4">
+            <Button type="button" variant="outline" className="self-start md:self-auto" disabled={isSaving} onClick={() => setEditCookedDates(current => [...(current.length ? current : ['']), ''])}>{language === 'ko' ? '+ 날짜 추가' : '+ Add date'}</Button>
             {(editCookedDates.length ? editCookedDates : ['']).map((date, index) => <div key={index} className="flex items-center gap-2">
-              <Input type="date" style={{ maxWidth: 200 }} aria-label={language === 'ko' ? `요리한 날짜 ${index + 1}` : `Cooking date ${index + 1}`} value={date} disabled={isSaving} onChange={event => setEditCookedDates(current => (current.length ? current : ['']).map((value, i) => i === index ? event.target.value : value))} />
+              <Input type="date" style={{ width: 200 }} aria-label={language === 'ko' ? `요리한 날짜 ${index + 1}` : `Cooking date ${index + 1}`} value={date} disabled={isSaving} onChange={event => setEditCookedDates(current => (current.length ? current : ['']).map((value, i) => i === index ? event.target.value : value))} />
               <Button type="button" variant="ghost" disabled={isSaving} aria-label={language === 'ko' ? `요리한 날짜 ${index + 1} 삭제` : `Remove cooking date ${index + 1}`} onClick={() => setEditCookedDates(current => current.filter((_, i) => i !== index))}>{language === 'ko' ? '삭제' : 'Remove'}</Button>
             </div>)}
-            <Button type="button" variant="outline" className="self-start" disabled={isSaving} onClick={() => setEditCookedDates(current => [...(current.length ? current : ['']), ''])}>{language === 'ko' ? '+ 날짜 추가' : '+ Add date'}</Button>
           </div>
         </div>
       )}
