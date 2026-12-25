@@ -61,7 +61,11 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
   const [recipes, setRecipes] = useState<Recipe[]>(staticRecipes)
   const [category, setCategory] = useState<RecipeChip[]>(restoredView?.category ?? [])
   const [teaCategory, setTeaCategory] = useState<TeaCategory>(restoredView?.teaCategory ?? '전체')
-  const [sortOrder, setSortOrder] = useState(restoredView?.sortOrder ?? 'cooked-desc')
+  const [sortOrder, setSortOrder] = useState(() => {
+    const saved = restoredView?.sortOrder
+    // Recipes no longer offer registration-date sorts; a view saved with one falls back.
+    return saved && (blendingTea || !saved.startsWith('date')) ? saved : 'cooked-desc'
+  })
   const [loading, setLoading] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -133,6 +137,13 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
         if (aTime !== bTime) return bTime.localeCompare(aTime)
         return (b.createdAt ?? 0) - (a.createdAt ?? 0)
       }
+      if (sortOrder === 'cooked-asc') {
+        // Recipes never cooked stay at the end.
+        const aTime = a.lastCookedAt ?? ''
+        const bTime = b.lastCookedAt ?? ''
+        if (aTime !== bTime) return !aTime ? 1 : !bTime ? -1 : aTime.localeCompare(bTime)
+        return (a.createdAt ?? 0) - (b.createdAt ?? 0)
+      }
       const result = (a.createdAt ?? 0) - (b.createdAt ?? 0)
       return sortOrder === 'date-asc' ? result : -result
     }), [recipes, category, teaCategory, appliedSearch, ingredientId, isAdmin, sortOrder, ko, language, blendingTea])
@@ -169,7 +180,7 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
         else next.delete('q')
         return next
       }, { replace: true })} />
-      <SortSelect label={blendingTea ? (ko ? '상품 정렬' : 'Sort products') : (ko ? '레시피 정렬' : 'Sort recipes')} value={blendingTea && sortOrder === 'cooked-desc' ? 'date-desc' : sortOrder} options={[ ...(!blendingTea ? [{ value: 'cooked-desc', label: ko ? '최근 요리순' : 'Recently cooked' }] : []), { value: 'date-desc', label: ko ? '최근 등록순' : 'Newest first' }, { value: 'date-asc', label: ko ? '오래된 등록순' : 'Oldest first' }, { value: 'alpha-asc', label: ko ? 'ㄱ→ㅎ' : 'A→Z' }, { value: 'alpha-desc', label: ko ? 'ㅎ→ㄱ' : 'Z→A' }]} onValueChange={setSortOrder} />
+      <SortSelect label={blendingTea ? (ko ? '상품 정렬' : 'Sort products') : (ko ? '레시피 정렬' : 'Sort recipes')} value={blendingTea && sortOrder === 'cooked-desc' ? 'date-desc' : sortOrder} options={[ ...(blendingTea ? [{ value: 'date-desc', label: ko ? '최근 등록순' : 'Newest first' }, { value: 'date-asc', label: ko ? '오래된 등록순' : 'Oldest first' }] : [{ value: 'cooked-desc', label: ko ? '최근 요리순' : 'Recently cooked' }, { value: 'cooked-asc', label: ko ? '옛날 요리순' : 'Cooked long ago' }]), { value: 'alpha-asc', label: ko ? 'ㄱ→ㅎ' : 'A→Z' }, { value: 'alpha-desc', label: ko ? 'ㅎ→ㄱ' : 'Z→A' }]} onValueChange={setSortOrder} />
     </CatalogToolbar>
     <div className="catalog-container catalog-results" aria-busy={loading}>
       {ingredientId && <p className="catalog-count">{ko ? `${ingredientName} 포함 레시피` : `Recipes with ${ingredientName}`} · <Button variant="link" size="content" onClick={() => setSearchParams(current => {

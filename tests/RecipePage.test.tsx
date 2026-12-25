@@ -1,4 +1,5 @@
 ﻿import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { RecipePage } from '../src/pages/RecipePage'
@@ -78,4 +79,19 @@ it('filters by cooked and not-yet-cooked recipes', async () => {
   expect(screen.getByRole('link', { name: '요리 3' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: '전체', exact: true }))
   await waitFor(() => expect(screen.getByRole('link', { name: '요리 0' })).toBeTruthy())
+})
+
+it('offers oldest-cooked instead of registration-date sorts, keeping never-cooked recipes last', async () => {
+  vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  Object.assign(fixtures[4], { lastCookedAt: '2026-12-01' })
+  Object.assign(fixtures[5], { lastCookedAt: '2026-11-01' })
+  render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
+  await screen.findByRole('button', { name: '레시피 더 보기' })
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('combobox', { name: '레시피 정렬' }))
+  expect((await screen.findAllByRole('option')).map(option => option.textContent)).toEqual(['최근 요리순', '옛날 요리순', 'ㄱ→ㅎ', 'ㅎ→ㄱ'])
+  await user.click(screen.getByRole('option', { name: '옛날 요리순' }))
+  await waitFor(() => expect(screen.getAllByRole('link', { name: /^요리 \d+$/ })[0].getAttribute('href')).toBe('/recipe/recipe-5'))
+  expect(screen.getAllByRole('link', { name: /^요리 \d+$/ }).slice(0, 5).map(link => link.getAttribute('href'))).toEqual(['/recipe/recipe-5', '/recipe/recipe-4', '/recipe/recipe-0', '/recipe/recipe-1', '/recipe/recipe-2'])
 })
