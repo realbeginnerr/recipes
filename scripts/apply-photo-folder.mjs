@@ -81,8 +81,12 @@ const fillPairs8 = {
   '261220_김치등갈비찜.png': '김치 등갈비찜',
   '261221_늙은호박죽.png': '늙은 호박죽',
 }
+// Run 9 (12-25): 오징어덮밥 파일은 대표님 지시로 오징어볶음에 연결.
+const fillPairs9 = {
+  '261218_오징어덮밥.png': '오징어볶음',
+}
 const replaceMode = process.argv.includes('--replace')
-const pairs = replaceMode ? replacePairs : process.argv.includes('--run8') ? fillPairs8 : process.argv.includes('--run7') ? fillPairs7 : process.argv.includes('--run6') ? fillPairs6 : process.argv.includes('--run5') ? fillPairs5 : process.argv.includes('--run4') ? fillPairs4 : process.argv.includes('--run3') ? fillPairs3 : fillPairs
+const pairs = replaceMode ? replacePairs : process.argv.includes('--run9') ? fillPairs9 : process.argv.includes('--run8') ? fillPairs8 : process.argv.includes('--run7') ? fillPairs7 : process.argv.includes('--run6') ? fillPairs6 : process.argv.includes('--run5') ? fillPairs5 : process.argv.includes('--run4') ? fillPairs4 : process.argv.includes('--run3') ? fillPairs3 : fillPairs
 
 const recipes = await loadRecipes()
 const byName = name => { const found = recipes.filter(recipe => recipe.nameKo === name); if (found.length !== 1) throw new Error(`Expected one recipe named ${name}, found ${found.length}`); return found[0] }
