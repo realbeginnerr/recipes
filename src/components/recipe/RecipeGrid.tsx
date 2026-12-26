@@ -39,13 +39,16 @@ export function RecipeCard({ recipe, openInNewTab = false, variant = 'recipe', s
   const regularPrice = recipe.productPricing?.regular ?? null
   const description = variant === 'product' ? (new DOMParser().parseFromString(sanitizeProductHtml(translateContent(recipe.productDescription ?? recipe.memo, language)).replace(/<\/(?:p|div|li|h[1-6])>|<br\s*\/?>/gi, ' '), 'text/html').body.textContent ?? '').replace(/\s+/g, ' ').trim() : ''
 
+  // List view cards are photo-first: the categories sit on the photo.
+  const tagsOnPhoto = variant === 'recipe' && !showDetails
   const content = <>
       <div className="recipe-card__image-wrap card-photo">
         <FoodImage src={imageUrl} alt={name} className="recipe-card__image" />
+        {tagsOnPhoto && <CatalogTags tags={categories} />}
       </div>
       <div className="recipe-card__footer">
         <h2 className="recipe-card__name">{name}</h2>
-        <CatalogTags tags={categories} />
+        {!tagsOnPhoto && <CatalogTags tags={categories} />}
         {variant === 'product' && description && <p className="product-card-description" title={description}>{description}</p>}
         {variant === 'product' && <div className="product-card-price">
           <strong>{price === null ? (language === 'ko' ? '가격 미정' : 'Price unavailable') : `${price.toLocaleString('en-US', { maximumFractionDigits: 1 })}${language === 'ko' ? '원' : ' KRW'}`}</strong>
