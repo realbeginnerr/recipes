@@ -9,6 +9,7 @@ import { IngredientsPage as IngredientTable } from './IngredientManagementPage'
 import { ContentSwitcher, Switch } from '@carbon/react'
 import { LayoutGrid, List } from 'lucide-react'
 import { PageIntro } from '../components/catalog/CatalogControls'
+import { ScrollTopButton } from '../components/ScrollTopButton'
 import { RecipeFilterButton, SelectedFilterChips, type FilterGroup } from '../components/RecipeFilter'
 import { Button } from '@/components/ui/button'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -158,5 +159,6 @@ export function IngredientsPage() {
         return <IngredientCard key={ingredient.id} ingredient={ingredient} image={details.image} category={ko ? details.category : english[details.category]} storageLocation={details.storageLocation ? ko ? details.storageLocation : english[details.storageLocation] : undefined} related={related} deleting={deleting.has(ingredient.id)} onDelete={isAdmin ? () => { void deleteIngredient(ingredient.id) } : undefined} onEdit={isAdmin ? () => requestAccess(`/ingredient/${ingredient.id}/edit`) : undefined} />
       })}</div>}
     </div>
+    <ScrollTopButton />
   </section>
 }
