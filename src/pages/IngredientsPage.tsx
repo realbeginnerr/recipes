@@ -8,7 +8,8 @@ import { IngredientCard } from '../components/ingredient/IngredientCard'
 import { IngredientsPage as IngredientTable } from './IngredientManagementPage'
 import { ContentSwitcher, Switch } from '@carbon/react'
 import { LayoutGrid, List } from 'lucide-react'
-import { PageIntro, CatalogToolbar, CategoryFilter } from '../components/catalog/CatalogControls'
+import { PageIntro } from '../components/catalog/CatalogControls'
+import { RecipeFilterButton, SelectedFilterChips, type FilterGroup } from '../components/RecipeFilter'
 import { Button } from '@/components/ui/button'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLanguage } from '../context/LanguageContext'
@@ -122,26 +123,32 @@ export function IngredientsPage() {
     return getIngredientDisplayName(a, language).localeCompare(getIngredientDisplayName(b, language), language)
   }), [ingredients, query, category, favorites, ko, language])
 
+  const option = (value: string) => ({ value, label: ko ? value : english[value] })
+  const filterGroups: FilterGroup<string>[] = [
+    { title: ko ? '즐겨찾기' : 'Favorites', options: [option('즐겨찾기')] },
+    { title: ko ? '분류' : 'Category', options: filterOptions.filter(value => value !== '전체' && value !== '즐겨찾기' && !storageLocations.includes(value)).map(option) },
+    { title: ko ? '보관 위치' : 'Storage', options: storageLocations.map(option) },
+  ]
+  function changeFilters(next: string[]) {
+    if (next.includes('즐겨찾기')) setFavorites(loadFavoriteIngredientIds())
+    setCategory(next)
+  }
+
   return <section className="recipe-catalog ingredient-catalog" lang={language}>
     <PageIntro
       backgroundImage={`${import.meta.env.BASE_URL}images/service/04.webp`}
       title={ko ? '식재료' : 'Organizing ingredient info is a chore.. But it has to be done..'}
       description={ko ? '' : 'Search ingredients to find their nutrition and recipes that use them.'}
     />
-    <CatalogToolbar>
-      <CategoryFilter label={ko ? '식재료 분류' : 'Ingredient categories'} value={category.length ? category : ['전체']} options={filterOptions.map(value => ({ value, label: ko ? value : english[value] }))} onValueChange={value => {
-        if (value === '즐겨찾기') setFavorites(loadFavoriteIngredientIds())
-        setCategory(value === '전체' ? [] : [value])
-      }} />
-      {ingredientFeatures.viewSwitcher && <ContentSwitcher className="ingredient-view-switcher" size="sm" aria-label={ko ? '식재료 보기 방식' : 'Ingredient view'} selectedIndex={view === 'grid' ? 0 : 1} onChange={({ name }) => {
+    <div className="catalog-container catalog-results" id="ingredient-view-panel" {...(ingredientFeatures.viewSwitcher ? { role: 'tabpanel', 'aria-labelledby': `ingredient-view-${view}`, tabIndex: 0 } : {})} aria-busy={loading}>
+      {!loading && <div className="catalog-count-row">{view === 'grid' && <p className="catalog-count sr-only" role="status">{ko ? '식재료 ' : 'Ingredients '}<strong>{visible.length}{ko ? '개' : ''}</strong>{query && <span> · “{query}”</span>}</p>}<SelectedFilterChips groups={filterGroups} selected={category} onChange={setCategory} />{isAdmin && <Button onClick={() => requestAccess('/add-ingredient')} variant="link" size="content" className="catalog-intro__subtle-action">{ko ? '식재료 추가' : 'Add ingredient'}</Button>}<div className="catalog-filter-group"><RecipeFilterButton groups={filterGroups} selected={category} onChange={changeFilters} /></div>
+        {ingredientFeatures.viewSwitcher && <ContentSwitcher className="ingredient-view-switcher" size="sm" aria-label={ko ? '식재료 보기 방식' : 'Ingredient view'} selectedIndex={view === 'grid' ? 0 : 1} onChange={({ name }) => {
         if (name === 'grid' || name === 'list') changeView(name)
       }}>
         <Switch name="grid" aria-label={ko ? '그리드 보기' : 'Grid view'} title={ko ? '그리드 보기' : 'Grid view'} id="ingredient-view-grid" aria-controls="ingredient-view-panel"><LayoutGrid aria-hidden="true" /></Switch>
         <Switch name="list" aria-label={ko ? '목록 보기' : 'List view'} title={ko ? '목록 보기' : 'List view'} id="ingredient-view-list" aria-controls="ingredient-view-panel"><List aria-hidden="true" /></Switch>
       </ContentSwitcher>}
-    </CatalogToolbar>
-    <div className="catalog-container catalog-results" id="ingredient-view-panel" {...(ingredientFeatures.viewSwitcher ? { role: 'tabpanel', 'aria-labelledby': `ingredient-view-${view}`, tabIndex: 0 } : {})} aria-busy={loading}>
-      {!loading && (view === 'grid' || isAdmin) && <div className="catalog-count-row">{view === 'grid' && <p className="catalog-count" role="status">{ko ? '식재료 ' : 'Ingredients '}<strong>{visible.length}{ko ? '개' : ''}</strong>{query && <span> · “{query}”</span>}</p>}{isAdmin && <Button onClick={() => requestAccess('/add-ingredient')} variant="link" size="content" className="catalog-intro__subtle-action">{ko ? '식재료 추가' : 'Add ingredient'}</Button>}</div>}
+      </div>}
       {deleteError && <p role="alert">{deleteError}</p>}
       {error && <ContentState variant="inline" error title={ko ? '최신 정보를 불러오지 못했습니다. 저장된 정보를 표시합니다.' : 'Could not load the latest data. Showing available ingredients.'}><Button variant="ghost" size="content" onClick={() => setAttempt(value => value + 1)}>{ko ? '다시 시도' : 'Retry'}</Button></ContentState>}
       {visible.length === 0 ? <ContentState icon="⌕" title={ko ? '찾으시는 재료가 아직 없어요.' : 'We could not find that ingredient.'} description={ko ? '다른 이름으로 검색하거나, 철자를 확인해 보세요.' : 'Try another name or check the spelling.'}><RegistrationActions kind="ingredient" /></ContentState> :

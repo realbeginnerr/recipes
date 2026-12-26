@@ -33,7 +33,7 @@
 /* Small screens: the controls share one row and only the chips move to the line below. */
 @media (max-width: 767px) {
   .catalog-count-row { column-gap: 4px; }
-  .catalog-count-row .catalog-filter-group { flex: 1; gap: 4px; margin-left: 0; }
+  .catalog-count-row .catalog-filter-group { flex: 1; justify-content: flex-end; gap: 4px; margin-left: 0; }
   .catalog-count-row .catalog-uncooked-only { flex: 1; min-width: 96px; gap: 4px; font-size: 12px; line-height: 1.35; word-break: keep-all; }
   .catalog-count-row .catalog-view-group > [data-slot="select-trigger"] { padding-inline: 8px; font-size: 13px; }
   .catalog-count-row .catalog-view-group { margin-left: auto; }

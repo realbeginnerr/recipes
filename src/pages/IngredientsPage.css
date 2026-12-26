@@ -32,10 +32,10 @@
 .ingredient-csv-table .data-table :is(th, td):nth-child(n+3):nth-child(-n+5) { font-weight: 700; }
 
 /* The list table always fits its width: numeric columns are shares, the name column fills the rest. */
-.ingredient-csv { scroll-margin-top: calc(var(--site-header-height, 64px) + 80px); }
-/* No inner scrolling: the page scrolls, and the header row stays below the site header and filter bar. */
+.ingredient-csv { scroll-margin-top: calc(var(--site-header-height, 64px) + 8px); }
+/* No inner scrolling: the page scrolls, and the header row stays below the site header. */
 .ingredient-csv-table.table-container--sticky-header { max-height: none; overflow: visible; }
-.ingredient-csv-table .data-table thead { top: calc(var(--site-header-height, 64px) + 73px); }
+.ingredient-csv-table .data-table thead { top: var(--site-header-height, 64px); }
 .ingredient-csv-table .data-table { min-width: 0; }
 .ingredient-csv-table .data-table :is(th, td) { padding: 10px 8px; }
 /* The first column gets 10px more room on its left only. */
