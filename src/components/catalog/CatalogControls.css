@@ -32,3 +32,12 @@
 .catalog-search > span { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: #899591; font-size: 20px; line-height: 1; }
 .catalog-search input { width: 160px; padding-left: 34px; padding-right: 10px; }
 @media (max-width: 639px) { .catalog-search { flex: 1; min-width: 120px; } .catalog-search input { width: 100%; } }
+/* Phones: keep the page title band short so the content starts higher. The selectors outrank the per-page rules. */
+@media (max-width: 767px) {
+  .site-shell header.catalog-intro.catalog-intro,
+  .site-shell header.catalog-intro.catalog-intro .catalog-intro__inner,
+  .site-shell header.catalog-intro.catalog-intro .catalog-intro__inner > div,
+  .site-shell header.catalog-intro.catalog-intro .catalog-intro__title-image { min-height: 60px; padding-block: 0; }
+  .site-shell header.catalog-intro.catalog-intro .catalog-intro__title-image { height: 60px; }
+  .site-shell header.catalog-intro.catalog-intro h1 { font-size: 20px; margin: 0; padding-block: 0; }
+}
