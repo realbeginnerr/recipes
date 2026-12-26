@@ -61,7 +61,7 @@ export function HeaderSearch() {
     setDraft(value)
     setOpen(true)
     // Emptying the box also lifts the filter on the list being shown.
-    if (!value && applied) navigate(pathname, { replace: true })
+    if (!value && applied) navigate(pathname === '/recipes' ? '/recipes?view=list' : pathname, { replace: true })
   }
 
   function submit(event: FormEvent) {

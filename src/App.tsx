@@ -7,7 +7,6 @@ import { AdminProvider } from './context/AdminContext'
 import { LanguageProvider } from './context/LanguageContext'
 const RecipePhotoPage = lazy(() => import('./pages/RecipePhotoPage').then(module => ({ default: module.RecipePhotoPage })))
 const ResourcesPage = lazy(() => import('./pages/ResourcesPage').then(module => ({ default: module.ResourcesPage })))
-const CalendarPage = lazy(() => import('./pages/CalendarPage').then(module => ({ default: module.CalendarPage })))
 const AdminPage = lazy(() => import('./pages/AdminPage').then(module => ({ default: module.AdminPage })))
 
 const RecipePage = lazy(() => import('./pages/RecipePage').then(module => ({ default: module.RecipePage })))
@@ -31,8 +30,8 @@ export function App() {
       {/* Opened as its own window from a recipe photo, so it has no header or footer. */}
       <Route path="recipe/:id/photo" element={<AdminProvider><LanguageProvider><Suspense fallback={null}><RecipePhotoPage /></Suspense></LanguageProvider></AdminProvider>} />
       <Route element={<Layout />}>
-        {/* The site opens on the calendar; the service story lives at /about. */}
-        <Route index element={<Navigate to="/calendar" replace />} />
+        {/* The site opens on the recipe calendar; the service story lives at /about. */}
+        <Route index element={<Navigate to="/recipes?view=calendar" replace />} />
         <Route path="admin" element={<AddPagePasswordGate key="admin"><AdminPage /></AddPagePasswordGate>} />
         <Route path="recipes" element={<RecipePage key="recipes" />} />
         <Route path="blending-tea" element={<ShopPage />} />
@@ -46,7 +45,8 @@ export function App() {
         <Route path="add-recipe" element={<AddPagePasswordGate key="add-recipe"><AddRecipePage /></AddPagePasswordGate>} />
         <Route path="ingredients" element={<IngredientsPage />} />
         <Route path="resources" element={<ResourcesPage />} />
-        <Route path="calendar" element={<CalendarPage />} />
+        {/* The calendar is now a view of the recipe page; old addresses keep working. */}
+        <Route path="calendar" element={<Navigate to="/recipes?view=calendar" replace />} />
         <Route path="ingredients/manage" element={<AddPagePasswordGate key="manage-ingredients"><IngredientManagementPage /></AddPagePasswordGate>} />
         <Route path="ingredient/:id/edit" element={<AddPagePasswordGate key="edit-ingredient"><IngredientEditPage /></AddPagePasswordGate>} />
         <Route path="add-ingredient" element={<AddPagePasswordGate key="add-ingredient"><AddIngredientPage /></AddPagePasswordGate>} />

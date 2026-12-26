@@ -31,7 +31,8 @@ function CalendarRecipeLink({ recipe, drag }: { recipe: Recipe; drag?: DragHandl
   </Link>
 }
 
-export function CalendarPage() {
+// `embedded` leaves out the page title: the recipe page shows the calendar as one of its two views.
+export function CalendarPage({ embedded = false }: { embedded?: boolean } = {}) {
   const { language } = useLanguage()
   const { isAdmin } = useAdmin()
   const ko = language === 'ko'
@@ -130,8 +131,8 @@ export function CalendarPage() {
     if (!next.delete(key)) next.add(key)
     return next
   })
-  return <div className="calendar-page" lang={language}>
-    <PageIntro title={ko ? '캘린더' : 'Calendar'} description="" backgroundImage={`${import.meta.env.BASE_URL}images/service/04.webp`} />
+  return <div className={embedded ? 'calendar-page calendar-page--embedded' : 'calendar-page'} lang={language}>
+    {!embedded && <PageIntro title={ko ? '캘린더' : 'Calendar'} description="" backgroundImage={`${import.meta.env.BASE_URL}images/service/04.webp`} />}
     <div className="calendar-container calendar-content">
       <div className="calendar-toolbar">
         <h2 id="calendar-month" aria-live="polite">{monthLabel}</h2>

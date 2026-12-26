@@ -4,6 +4,7 @@
 .calendar-page .catalog-intro__inner > div { display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; padding-block: 24px; }
 .calendar-container, .calendar-page .catalog-container { width: 100%; max-width: 1200px; padding-inline: var(--gutter); margin-inline: auto; }
 .calendar-content { padding-block: 40px 80px; }
+.calendar-page.calendar-page--embedded .calendar-content { padding-top: 0; }
 .calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
 .calendar-toolbar h2 { margin: 0; color: #122b22; font-size: 24px; font-weight: 500; }
 .calendar-navigation { display: flex; align-items: center; gap: 8px; }

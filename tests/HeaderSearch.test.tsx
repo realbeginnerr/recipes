@@ -36,5 +36,5 @@ it('finds recipes and ingredients from any page and applies the search on Enter'
   await user.keyboard('{Enter}')
   expect(screen.getByTestId('where').textContent).toBe('/recipes?q=김치')
   await user.clear(box)
-  expect(screen.getByTestId('where').textContent).toBe('/recipes')
+  expect(screen.getByTestId('where').textContent).toBe('/recipes?view=list')
 })

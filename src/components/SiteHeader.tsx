@@ -25,7 +25,6 @@ export function SiteHeader() {
   const menuButton = useRef<HTMLButtonElement>(null)
   const ko = language === 'ko'
   const links = [
-    { to: '/calendar', label: ko ? '캘린더' : 'Calendar', end: false },
     { to: '/recipes', label: ko ? '레시피' : 'Recipes', end: false },
     { to: '/ingredients', label: ko ? '식재료' : 'Ingredients', end: false },
     ...(shopFeatures.enabled ? [{ to: '/blending-tea', label: 'Shop', end: false }] : []),
@@ -33,7 +32,7 @@ export function SiteHeader() {
   ]
   useEffect(() => { setMenuOpen(false) }, [pathname])
   // On phones these stay in the header; every other link moves into the "more" menu.
-  const primary = ['/calendar', '/recipes', '/ingredients']
+  const primary = ['/recipes', '/ingredients']
   const renderLinks = (items: typeof links) => items.map(link => <NavLink key={link.to} to={link.to} end={link.end}
     className={({ isActive }) => [primary.includes(link.to) ? '' : 'is-secondary', isActive || (link.to === '/recipes' && pathname.startsWith('/recipe/')) || (link.to === '/blending-tea' && (pathname.startsWith('/product/') || pathname.startsWith('/products/') || pathname === '/shop-settings')) ? 'is-active' : ''].filter(Boolean).join(' ')}
     onClick={() => { if (link.to === '/recipes') resetHome(); setMenuOpen(false) }}>{link.label}</NavLink>)
@@ -48,7 +47,7 @@ export function SiteHeader() {
   }}>{isAdmin ? (ko ? '로그아웃' : 'Sign out') : (ko ? '관리자' : 'Admin')}</Button>
   return <header className="reference-header" onKeyDown={event => { if (event.key === 'Escape') { setMenuOpen(false); menuButton.current?.focus() } }}>
       <div className="reference-container reference-header-inner">
-        <Link className="reference-brand" to="/calendar" onClick={() => resetHome()} aria-label={copy("T's Recipe 홈")}>
+        <Link className="reference-brand" to="/recipes?view=calendar" onClick={() => resetHome()} aria-label={copy("T's Recipe 홈")}>
           T'S RECIPE
         </Link>
         <nav className="reference-main-nav" aria-label={ko ? '주 메뉴' : 'Main navigation'}>{renderLinks(links)}{contactLink}</nav>
