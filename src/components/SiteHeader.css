@@ -54,14 +54,3 @@
 }
 @media (min-width: 768px) { .reference-menu-toggle, .reference-mobile-nav { display: none; } }
 @media (max-width: 359px) { .reference-header .reference-main-nav a { font-size: 14px; padding: 0 6px; } .reference-header .reference-main-nav a.is-active::after { left: 6px; right: 6px; } .header-search input { padding-inline: 24px 4px; } .header-search__icon { left: 7px; font-size: 18px; } }
-/* Phones: the three main menus sit in the middle. Narrow phones have no spare width, so they centre in what the search box leaves;
-   from 660px there is room to centre them on the screen itself. */
-@media (max-width: 767px) {
-  .reference-header .reference-main-nav { margin-inline: auto; }
-  .reference-header .reference-header-tools { flex: 0 1 150px; }
-  .reference-header .reference-menu-toggle { margin-left: 0; }
-}
-@media (min-width: 660px) and (max-width: 767px) {
-  .reference-header .reference-main-nav { position: absolute; top: 0; left: 50%; height: 63px; margin: 0; transform: translateX(-50%); }
-  .reference-header .reference-header-tools { margin-left: auto; }
-}
