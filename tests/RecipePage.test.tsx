@@ -119,7 +119,8 @@ it('opens on the cooking calendar, switches to the list, and keeps search result
   const show = (path: string) => render(<MemoryRouter initialEntries={[path]}><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
   const first = show('/recipes')
   expect(await screen.findByRole('table')).toBeTruthy()
-  expect(screen.queryByRole('checkbox', { name: '요리 날짜 없는 것만 보기' })).toBeNull()
+  // The control row is the same in both views.
+  for (const [role, name] of [['checkbox', '요리 날짜 없는 것만 보기'], ['button', '필터'], ['button', '전체'], ['combobox', '레시피 정렬']] as const) expect(await screen.findByRole(role, { name, exact: true })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: '목록으로 보기' }))
   expect(await screen.findByRole('checkbox', { name: '요리 날짜 없는 것만 보기' })).toBeTruthy()
   expect(screen.queryByRole('table')).toBeNull()

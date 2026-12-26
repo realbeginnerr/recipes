@@ -32,7 +32,8 @@ function CalendarRecipeLink({ recipe, drag }: { recipe: Recipe; drag?: DragHandl
 }
 
 // `embedded` leaves out the page title: the recipe page shows the calendar as one of its two views.
-export function CalendarPage({ embedded = false }: { embedded?: boolean } = {}) {
+// `filter` narrows what the days show; the registration dialog still offers every recipe.
+export function CalendarPage({ embedded = false, filter }: { embedded?: boolean; filter?: (recipe: Recipe) => boolean } = {}) {
   const { language } = useLanguage()
   const { isAdmin } = useAdmin()
   const ko = language === 'ko'
@@ -73,11 +74,11 @@ export function CalendarPage({ embedded = false }: { embedded?: boolean } = {}) 
   }, [])
   const recipesByDate = useMemo(() => {
     const result = new Map<string, Recipe[]>()
-    for (const recipe of [...recipes].sort((a, b) => getRecipeDisplayName(a, language).localeCompare(getRecipeDisplayName(b, language), language))) {
+    for (const recipe of recipes.filter(value => filter?.(value) ?? true).sort((a, b) => getRecipeDisplayName(a, language).localeCompare(getRecipeDisplayName(b, language), language))) {
       for (const date of recipeCookingDates(recipe)) result.set(date, [...(result.get(date) ?? []), recipe])
     }
     return result
-  }, [recipes, language])
+  }, [recipes, language, filter])
   const todayKey = calendarDateKey(today)
   const locale = ko ? 'ko-KR' : 'en-US'
   const monthLabel = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(month)

@@ -42,7 +42,6 @@
 .catalog-view-switch button { width: 40px; height: 36px; border-radius: 0; color: #596B64; }
 .catalog-view-switch button[aria-pressed="true"] { background: #255A46; color: #FFFFFF; }
 .recipe-catalog .catalog-results.catalog-results--calendar { padding-bottom: 0; min-height: 0; }
-.catalog-results--calendar .catalog-count-row { margin-bottom: 16px; }
 .catalog-count strong { color: #122B22; font-weight: 500; }
 .recipe-catalog .recipe-grid, .catalog-skeletons { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin: 0; }
 .recipe-list-catalog .recipe-grid,
