@@ -1,18 +1,19 @@
 .reference-header :is(a, button) { letter-spacing: -.04em; line-height: 1.5; font-weight: 500; }
 .reference-header { height: 64px; flex-shrink: 0; position: sticky; top: 0; z-index: 50; background: #FFFFFF; border-bottom: 1px solid #E5EAE9; }
 .reference-header-inner { height: 100%; display: flex; align-items: center; gap: 24px; }
-.reference-header .reference-brand { display: inline-flex; align-items: center; flex-shrink: 0; color: var(--primary); text-decoration: none; font-family: 'FONTSPRING', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0; white-space: nowrap; }
-.reference-desktop-nav { display: none; align-items: center; gap: 4px; }
-.reference-desktop-nav a { position: relative; padding: 4px 12px; font-size: 14px; font-weight: 500; color: #596B64; text-decoration: none; }
-.reference-desktop-nav a.is-active { color: #122B22; }
+.reference-header .reference-brand { align-items: center; flex-shrink: 0; color: var(--primary); text-decoration: none; font-family: 'FONTSPRING', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0; white-space: nowrap; }
+.reference-header .reference-brand { display: none; }
+.reference-main-nav { display: flex; align-items: center; gap: 4px; }
+.reference-main-nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 16px; font-weight: 500; color: #596B64; text-decoration: none; white-space: nowrap; }
+.reference-main-nav a.is-secondary { display: none; }
+.reference-main-nav a.is-active { color: #122B22; }
 .reference-header .reference-admin-link { padding: 4px 12px; color: #899591; font-size: 14px; font-weight: 500; background: transparent; }
 .reference-header .reference-admin-link.is-active { color: #899591; }
 .reference-mobile-nav .reference-admin-link { align-self: flex-start; padding: 4px 0; }
-.reference-desktop-nav a.is-active::after { content: ''; position: absolute; bottom: 0; left: 12px; right: 12px; height: 2px; background: #255A46; border-radius: 2px; }
+.reference-main-nav a.is-active::after { content: ''; position: absolute; bottom: 0; left: 12px; right: 12px; height: 2px; background: #255A46; border-radius: 2px; }
 .reference-request { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 20px; border: 0; border-radius: 0; background: #255A46; color: white; font-size: 14px; cursor: pointer; text-decoration: none; }
 .reference-language-toggle { margin-left: auto; display: none; align-items: center; }
-.reference-menu-toggle { margin-left: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: none; border: 0; cursor: pointer; }
-.reference-menu-toggle span { width: 20px; height: 2px; background: #122B22; }
+.reference-menu-toggle { margin-left: auto; width: 44px; height: 44px; padding: 8px; display: flex; align-items: center; justify-content: center; color: #122B22; background: none; border: 0; cursor: pointer; }
 .reference-mobile-nav { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-top: 1px solid #E5EAE9; border-bottom: 1px solid #E5EAE9; background: #fff; }
 .reference-mobile-nav a:not(.reference-request) { color: #596B64; font-size: 14px; padding: 4px 0; text-decoration: none; }
 .reference-mobile-nav a.is-active { color: #122B22; font-weight: 600; }
@@ -22,8 +23,10 @@
 .reference-language-toggle .reference-admin-link, .reference-mobile-language-toggle .reference-admin-link { padding: 4px; align-self: center; }
 @media (min-width: 768px) {
   .reference-header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-  .reference-brand { justify-self: start; }
-  .reference-desktop-nav { display: flex; justify-self: center; }
+  .reference-header .reference-brand { display: inline-flex; justify-self: start; }
+  .reference-main-nav { justify-self: center; }
+  .reference-main-nav a { min-height: 0; padding: 4px 12px; font-size: 14px; }
+  .reference-main-nav a.is-secondary { display: inline-flex; }
   .reference-language-toggle { display: flex; justify-self: end; margin-left: 0; }
 }
 @media (min-width: 768px) { .reference-menu-toggle, .reference-mobile-nav { display: none; } }

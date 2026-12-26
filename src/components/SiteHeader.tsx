@@ -1,6 +1,7 @@
 import { useUiCopy } from '../context/LanguageContext'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { EllipsisVertical } from 'lucide-react'
 import { Button } from './ui/button'
 import { LanguageToggle } from './LanguageToggle'
 import { useAddPageAccess } from './AddPageAccessProvider'
@@ -30,10 +31,12 @@ export function SiteHeader() {
     { to: '/about', label: 'About', end: false },
   ]
   useEffect(() => { setMenuOpen(false) }, [pathname])
-  const navLinks = links.map(link => <NavLink key={link.to} to={link.to} end={link.end}
-    className={({ isActive }) => isActive || (link.to === '/recipes' && pathname.startsWith('/recipe/')) || (link.to === '/blending-tea' && (pathname.startsWith('/product/') || pathname.startsWith('/products/') || pathname === '/shop-settings')) ? 'is-active' : ''}
+  // On phones these stay in the header; every other link moves into the "more" menu.
+  const primary = ['/calendar', '/recipes', '/ingredients']
+  const renderLinks = (items: typeof links) => items.map(link => <NavLink key={link.to} to={link.to} end={link.end}
+    className={({ isActive }) => [primary.includes(link.to) ? '' : 'is-secondary', isActive || (link.to === '/recipes' && pathname.startsWith('/recipe/')) || (link.to === '/blending-tea' && (pathname.startsWith('/product/') || pathname.startsWith('/products/') || pathname === '/shop-settings')) ? 'is-active' : ''].filter(Boolean).join(' ')}
     onClick={() => { if (link.to === '/recipes') resetHome(); setMenuOpen(false) }}>{link.label}</NavLink>)
-  const contactLink = <a href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>Contact</a>
+  const contactLink = <a className="is-secondary" href={INSTAGRAM_DM_URL} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>Contact</a>
   const adminLink = <Button variant="ghost" size="content" className={`reference-admin-link${pathname === '/admin' ? ' is-active' : ''}`} onClick={async () => {
     setMenuOpen(false)
     if (isAdmin) {
@@ -47,10 +50,10 @@ export function SiteHeader() {
         <Link className="reference-brand" to="/calendar" onClick={() => resetHome()} aria-label={copy("T's Recipe 홈")}>
           T'S RECIPE
         </Link>
-        <nav className="reference-desktop-nav" aria-label={ko ? '주 메뉴' : 'Main navigation'}>{navLinks}{contactLink}</nav>
+        <nav className="reference-main-nav" aria-label={ko ? '주 메뉴' : 'Main navigation'}>{renderLinks(links)}{contactLink}</nav>
         <div className="reference-language-toggle">{adminLink}<LanguageToggle /></div>
-        <Button variant="ghost" size="menu" ref={menuButton} className="reference-menu-toggle" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label={ko ? (menuOpen ? '메뉴 닫기' : '메뉴 열기') : 'Toggle menu'} onClick={() => setMenuOpen(value => !value)}><span /><span /><span /></Button>
+        <Button variant="ghost" size="menu" ref={menuButton} className="reference-menu-toggle" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label={ko ? (menuOpen ? '더보기 닫기' : '더보기') : 'More'} onClick={() => setMenuOpen(value => !value)}><EllipsisVertical aria-hidden="true" /></Button>
       </div>
-      {menuOpen && <nav className="reference-mobile-nav" id="mobile-navigation" aria-label={ko ? '모바일 메뉴' : 'Mobile navigation'}>{navLinks}{contactLink}<div className="reference-mobile-language-toggle">{adminLink}<LanguageToggle /></div></nav>}
+      {menuOpen && <nav className="reference-mobile-nav" id="mobile-navigation" aria-label={ko ? '더보기 메뉴' : 'More menu'}>{renderLinks(links.filter(link => !primary.includes(link.to)))}{contactLink}<div className="reference-mobile-language-toggle">{adminLink}<LanguageToggle /></div></nav>}
     </header>
 }
