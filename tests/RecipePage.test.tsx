@@ -23,7 +23,7 @@ it.each([false, true])('adds one batch of rows only on click and preserves earli
   vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: desktop, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
   const observer = vi.fn()
   vi.stubGlobal('IntersectionObserver', observer)
-  render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
+  render(<MemoryRouter initialEntries={['/recipes?view=list']}><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
   const batch = desktop ? 40 : 10
   const cards = () => screen.getAllByRole('link', { name: /^요리 \d+$/ })
   await screen.findByRole('button', { name: '레시피 더 보기' })
@@ -55,7 +55,7 @@ function ReturnFromDetail() {
 it('restores category, expanded cards and scroll after returning from detail', async () => {
   const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   vi.spyOn(window, 'scrollY', 'get').mockReturnValue(420)
-  render(<MemoryRouter initialEntries={['/recipes']}><LanguageProvider><SearchProvider><Routes>
+  render(<MemoryRouter initialEntries={['/recipes?view=list']}><LanguageProvider><SearchProvider><Routes>
     <Route path="/recipes" element={<RecipePage />} />
     <Route path="/recipe/:id" element={<ReturnFromDetail />} />
   </Routes></SearchProvider></LanguageProvider></MemoryRouter>)
@@ -73,7 +73,7 @@ it('restores category, expanded cards and scroll after returning from detail', a
 
 it('filters by cooked and not-yet-cooked recipes', async () => {
   vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
-  render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
+  render(<MemoryRouter initialEntries={['/recipes?view=list']}><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
   await screen.findByRole('button', { name: '레시피 더 보기' })
   await choose('요리 해봤던 것')
   await waitFor(() => expect(screen.getAllByRole('link', { name: /^요리 \d+$/ })).toHaveLength(3))
@@ -92,7 +92,7 @@ it('offers oldest-cooked instead of registration-date sorts, keeping never-cooke
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   Object.assign(fixtures[4], { lastCookedAt: '2026-12-01' })
   Object.assign(fixtures[5], { lastCookedAt: '2026-11-01' })
-  render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
+  render(<MemoryRouter initialEntries={['/recipes?view=list']}><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
   await screen.findByRole('button', { name: '레시피 더 보기' })
   const user = userEvent.setup()
   await user.click(screen.getByRole('combobox', { name: '레시피 정렬' }))
@@ -104,7 +104,7 @@ it('offers oldest-cooked instead of registration-date sorts, keeping never-cooke
 
 it('shows only recipes without cooking dates when the checkbox is on', async () => {
   vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
-  render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
+  render(<MemoryRouter initialEntries={['/recipes?view=list']}><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
   await screen.findByRole('button', { name: '레시피 더 보기' })
   const box = screen.getByRole('checkbox', { name: '요리 날짜 없는 것만 보기' })
   fireEvent.click(box)
@@ -114,26 +114,24 @@ it('shows only recipes without cooking dates when the checkbox is on', async () 
   await waitFor(() => expect(screen.getByRole('status').textContent).toContain('95'))
 })
 
-it('switches between the list and the cooking calendar, and keeps search results as a list', async () => {
+it('opens on the cooking calendar, switches to the list, and keeps search results as a list', async () => {
   vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
   const show = (path: string) => render(<MemoryRouter initialEntries={[path]}><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
   const first = show('/recipes')
-  fireEvent.click(await screen.findByRole('button', { name: '캘린더로 보기' }))
   expect(await screen.findByRole('table')).toBeTruthy()
   expect(screen.queryByRole('checkbox', { name: '요리 날짜 없는 것만 보기' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: '목록으로 보기' }))
+  expect(await screen.findByRole('checkbox', { name: '요리 날짜 없는 것만 보기' })).toBeTruthy()
+  expect(screen.queryByRole('table')).toBeNull()
   first.unmount()
-  const again = show('/recipes')
-  expect(await screen.findByRole('table')).toBeTruthy()
-  again.unmount()
   show('/recipes?q=요리 1')
   await screen.findByRole('link', { name: '요리 1' })
   expect(screen.queryByRole('table')).toBeNull()
-  localStorage.clear()
 })
 
 it('applies popup filters only when 완료 is pressed', async () => {
   vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
-  render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
+  render(<MemoryRouter initialEntries={['/recipes?view=list']}><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
   await screen.findByRole('button', { name: '레시피 더 보기' })
   fireEvent.click(screen.getByRole('button', { name: '필터', exact: true }))
   fireEvent.click(await screen.findByRole('button', { name: '요리 해봤던 것', exact: true }))
