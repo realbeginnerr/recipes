@@ -110,6 +110,6 @@
 .recipe-catalog.recipe-list-catalog .card-photo + .recipe-card__footer { padding: 8px 0 0; }
 .recipe-catalog.recipe-list-catalog .card-photo + .recipe-card__footer .recipe-card__name { margin-bottom: 4px; }
 .recipe-catalog.recipe-list-catalog .card-photo + .recipe-card__footer .recipe-card__rating { margin: 0; }
-/* Card stars are small: 12px with a 2px gap. */
+/* Card stars are small: 14px with a 2px gap. */
 .recipe-catalog .recipe-card .star-rating { gap: 2px; }
-.recipe-catalog .recipe-card .star-rating__star { font-size: 12px; }
+.recipe-catalog .recipe-card .star-rating__star { font-size: 14px; }
