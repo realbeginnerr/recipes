@@ -21,8 +21,17 @@
 .catalog-count-row .catalog-intro__subtle-action { margin: 0 0 0 auto; flex-shrink: 0; }
 .catalog-uncooked-only { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; font-size: 14px; color: #596B64; cursor: pointer; }
 .catalog-uncooked-only input { width: 16px; height: 16px; margin: 0; accent-color: #122B22; cursor: pointer; }
-.catalog-view-switch { display: inline-flex; margin-left: auto; border: 1px solid #E5EAE9; }
-.catalog-count-row .catalog-intro__subtle-action + .catalog-view-switch { margin-left: 0; }
+.catalog-view-actions { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.catalog-count-row .catalog-intro__subtle-action + .catalog-view-actions { margin-left: 0; }
+.catalog-view-switch { display: inline-flex; border: 1px solid #E5EAE9; }
+.catalog-view-actions .catalog-filter-button { width: 40px; height: 38px; border-radius: 0; color: #596B64; }
+.catalog-selected-chips { display: flex; flex: 1; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.catalog-selected-chips button { gap: 4px; }
+.catalog-toolbar__inner > [data-slot="select-trigger"] { margin-left: auto; }
+.catalog-filter-dialog__title { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #899591; }
+.catalog-filter-dialog__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.catalog-filter-dialog__actions { display: flex; justify-content: space-between; gap: 8px; }
+@media (max-width: 639px) { .catalog-count-row .catalog-uncooked-only { order: 2; flex-basis: 100%; } }
 .catalog-view-switch button { width: 40px; height: 36px; border-radius: 0; color: #596B64; }
 .catalog-view-switch button[aria-pressed="true"] { background: #255A46; color: #FFFFFF; }
 .recipe-catalog .catalog-results.catalog-results--calendar { padding-bottom: 0; min-height: 0; }

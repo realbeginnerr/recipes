@@ -42,6 +42,12 @@ it.each([false, true])('adds one batch of rows only on click and preserves earli
   vi.unstubAllGlobals()
 })
 
+async function choose(chip: string) {
+  fireEvent.click(screen.getByRole('button', { name: '필터', exact: true }))
+  fireEvent.click(await screen.findByRole('button', { name: chip, exact: true }))
+  fireEvent.click(screen.getByRole('button', { name: '완료' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+}
 function ReturnFromDetail() {
   const navigate = useNavigate()
   return <button onClick={() => navigate(-1)}>목록으로 뒤로</button>
@@ -54,13 +60,13 @@ it('restores category, expanded cards and scroll after returning from detail', a
     <Route path="/recipe/:id" element={<ReturnFromDetail />} />
   </Routes></SearchProvider></LanguageProvider></MemoryRouter>)
   await screen.findByRole('button', { name: '레시피 더 보기' })
-  fireEvent.click(screen.getByRole('button', { name: '한식', exact: true }))
+  await choose('한식')
   fireEvent.click(screen.getByRole('button', { name: '레시피 더 보기' }))
   const count = screen.getAllByRole('link', { name: /^요리 \d+$/ }).length
   fireEvent.click(screen.getAllByRole('link', { name: /^요리 \d+$/ })[0])
   fireEvent.click(await screen.findByRole('button', { name: '목록으로 뒤로' }))
   await screen.findByRole('button', { name: '레시피 더 보기' })
-  expect(screen.getByRole('button', { name: '한식', exact: true }).getAttribute('aria-pressed')).toBe('true')
+  expect(screen.getByRole('button', { name: '한식 해제' })).toBeTruthy()
   expect(screen.getAllByRole('link', { name: /^요리 \d+$/ })).toHaveLength(count)
   await waitFor(() => expect(scroll).toHaveBeenCalledWith(0, 420))
 })
@@ -69,13 +75,15 @@ it('filters by cooked and not-yet-cooked recipes', async () => {
   vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
   render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
   await screen.findByRole('button', { name: '레시피 더 보기' })
-  fireEvent.click(screen.getByRole('button', { name: '요리 해봤던 것' }))
+  await choose('요리 해봤던 것')
   await waitFor(() => expect(screen.getAllByRole('link', { name: /^요리 \d+$/ })).toHaveLength(3))
   expect(screen.getAllByRole('link', { name: /^요리 \d+$/ }).map(link => link.getAttribute('href')).sort()).toEqual(['/recipe/recipe-0', '/recipe/recipe-1', '/recipe/recipe-2'])
-  fireEvent.click(screen.getByRole('button', { name: '아직 요리 전' }))
+  fireEvent.click(screen.getByRole('button', { name: '요리 해봤던 것 해제' }))
+  await choose('아직 요리 전')
   await waitFor(() => expect(screen.queryByRole('link', { name: '요리 0' })).toBeNull())
   expect(screen.getByRole('link', { name: '요리 3' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: '전체', exact: true }))
+  fireEvent.click(screen.getByRole('button', { name: '아직 요리 전 해제' }))
+  expect(screen.queryByRole('group', { name: '선택한 필터' })).toBeNull()
   await waitFor(() => expect(screen.getByRole('link', { name: '요리 0' })).toBeTruthy())
 })
 
