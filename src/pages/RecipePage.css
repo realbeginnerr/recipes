@@ -106,7 +106,7 @@
 
 /* List view: the photo takes the card, so categories lie on it and the text below stays short. */
 .recipe-catalog .card-photo > .catalog-card-categories { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
-.recipe-catalog .card-photo > .catalog-card-categories > .catalog-category { background: rgb(18 43 34 / 80%); border-color: transparent; color: #FFFFFF; font-size: 12px; border-radius: 2px; }
+.recipe-catalog .card-photo > .catalog-card-categories > .catalog-category { background: rgb(18 43 34 / 80%); border-color: transparent; color: #FFFFFF; font-size: 12px; border-radius: 4px; }
 .recipe-catalog.recipe-list-catalog .card-photo + .recipe-card__footer { padding: 8px 0 0; }
 .recipe-catalog.recipe-list-catalog .card-photo + .recipe-card__footer .recipe-card__name { margin-bottom: 4px; }
 .recipe-catalog.recipe-list-catalog .card-photo + .recipe-card__footer .recipe-card__rating { margin: 0; }
