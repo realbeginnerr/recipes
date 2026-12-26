@@ -30,10 +30,16 @@
 .catalog-selected-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .catalog-selected-chips button { gap: 4px; }
 .catalog-view-group > [data-slot="select-trigger"] { height: 38px; border-radius: 0; }
-/* Phones: chips stay on the left; the sort and view buttons move to a second line, and several chips take a line of their own. */
-@media (max-width: 639px) {
-  .catalog-count-row .catalog-view-group { flex-basis: 100%; justify-content: flex-end; }
-  .catalog-count-row .catalog-selected-chips:not([data-empty]) { flex-basis: 100%; }
+/* Small screens: the controls share one row and only the chips move to the line below. */
+@media (max-width: 767px) {
+  .catalog-count-row { column-gap: 4px; }
+  .catalog-count-row .catalog-filter-group { flex: 1; gap: 4px; margin-left: 0; }
+  .catalog-count-row .catalog-uncooked-only { flex: 1; min-width: 96px; gap: 4px; font-size: 12px; line-height: 1.35; word-break: keep-all; }
+  .catalog-count-row .catalog-view-group > [data-slot="select-trigger"] { padding-inline: 8px; font-size: 13px; }
+  .catalog-count-row .catalog-view-group { margin-left: auto; }
+  .catalog-count-row .catalog-view-group { gap: 4px; }
+  .catalog-count-row .catalog-selected-chips { order: 1; flex-basis: 100%; }
+  .catalog-count-row .catalog-intro__subtle-action { order: 2; margin-left: auto; }
 }
 .catalog-filter-dialog__title { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #899591; }
 .catalog-filter-dialog__chips { display: flex; flex-wrap: wrap; gap: 8px; }
