@@ -27,6 +27,7 @@ import {
   saveIngredientToFirestore,
   type FirestoreIngredient,
 } from '../services/ingredientService'
+import { expireReadCache } from '../services/readCache'
 import { ingredientInUseMessage } from '../utils/ingredientUsage'
 import { loadRecipesFromFirestore, mergeStaticAndFirestoreRecipes } from '../services/recipeService'
 
@@ -150,6 +151,7 @@ export function IngredientEditor({ mode }: { mode: 'create' | 'edit' }) {
   useEffect(() => {
     if (creating) return
     let cancelled = false
+    expireReadCache('ingredients') // saving overwrites the whole document, so start from server data
     loadIngredientsFromFirestore()
       .then(() => {
         const ingredient = id ? getIngredientById(id) : undefined

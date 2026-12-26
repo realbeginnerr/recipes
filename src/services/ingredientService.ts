@@ -1,6 +1,7 @@
 import { ingredientInUseError } from '../utils/ingredientUsage'
 import { collection, addDoc, getDocs, setDoc, deleteDoc, doc } from 'firebase/firestore'
 import { db } from '../firebase'
+import { cachedList, expireReadCache } from './readCache'
 import { cacheIngredient, removeCachedIngredient, ingredientById } from '../data/ingredientCache'
 import { recipes as staticRecipes } from '../data/recipe'
 import { loadRecipesFromFirestore, mergeStaticAndFirestoreRecipes } from './recipeService'
@@ -50,11 +51,13 @@ let loaded = false
 
 export async function loadIngredientsFromFirestore(): Promise<void> {
   if (loaded) { await refreshRecipeIngredients(); return }
-  const snapshot = await getDocs(collection(db, COLLECTION))
-  const firestoreIngredients = snapshot.docs.map((document) => ({
-    id: document.id,
-    ...(document.data() as Omit<FirestoreIngredient, 'id'>),
-  }))
+  const firestoreIngredients = await cachedList<FirestoreIngredient>(COLLECTION, async () => {
+    const snapshot = await getDocs(collection(db, COLLECTION))
+    return {
+      data: snapshot.docs.map(document => ({ id: document.id, ...(document.data() as Omit<FirestoreIngredient, 'id'>) })),
+      offline: snapshot.metadata?.fromCache === true,
+    }
+  })
   const legacyIds = new Set(firestoreIngredients.flatMap((ingredient) => ingredient.legacyIds ?? []))
   for (const ingredient of firestoreIngredients) {
     if (legacyIds.has(ingredient.id) || canonicalIngredientId(ingredient.id) !== ingredient.id) continue
@@ -95,6 +98,7 @@ export async function saveIngredientToFirestore(
   ing = { ...ing, imageUrl: ing.imageUrl ?? defaultIngredientImage(ing.nameKo || ing.name) }
   const clean = Object.fromEntries(Object.entries(ing).filter(([, v]) => v !== undefined))
   const docRef = await addDoc(collection(db, COLLECTION), clean)
+  expireReadCache(COLLECTION)
   const saved: FirestoreIngredient = { id: docRef.id, ...ing }
   registerIngredient(saved)
   return docRef.id
@@ -112,13 +116,14 @@ export async function updateIngredientInFirestore(
   const { id: _id, ...ingredientData } = data as Omit<FirestoreIngredient, 'id'> & { id?: string }
   const clean = Object.fromEntries(Object.entries(ingredientData).filter(([, value]) => value !== undefined))
   await setDoc(doc(db, COLLECTION, id), clean)
+  expireReadCache(COLLECTION)
   registerIngredient({ id, ...ingredientData })
 }
 
 export async function assertIngredientsUnused(ids: string[]): Promise<void> {
   if (!ids.length) return
   const targets = new Set(ids)
-  const used = mergeStaticAndFirestoreRecipes(staticRecipes, await loadRecipesFromFirestore())
+  const used = mergeStaticAndFirestoreRecipes(staticRecipes, await loadRecipesFromFirestore({ fresh: true }))
     .filter(recipe => [...recipe.items, ...(recipe.sideItems ?? [])].some(item => targets.has(canonicalIngredientId(item.ingredientId))))
   if (used.length) throw ingredientInUseError(used)
 }
@@ -126,6 +131,7 @@ export async function assertIngredientsUnused(ids: string[]): Promise<void> {
 export async function deleteIngredientFromFirestore(id: string): Promise<void> {
   await assertIngredientsUnused([id])
   await deleteDoc(doc(db, COLLECTION, id))
+  expireReadCache(COLLECTION)
   for (const [key, val] of ingredientByName.entries()) {
     if (val.id === id) ingredientByName.delete(key)
   }

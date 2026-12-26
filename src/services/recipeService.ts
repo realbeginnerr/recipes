@@ -11,6 +11,7 @@ import {
   query,
 } from 'firebase/firestore'
 import { db } from '../firebase'
+import { cachedList, expireReadCache } from './readCache'
 import { assertRecipeUnits } from '../utils/recipeUnitValidation'
 import { canonicalIngredientId } from '../data/ingredientCatalogOverrides'
 import type { Recipe } from '../types'
@@ -65,6 +66,7 @@ export type FirestoreRecipe = {
 }
 
 const COLLECTION = 'recipes'
+const expireRecipes = () => expireReadCache(COLLECTION)
 
 // No createdAt: this deleted metadata document is excluded from the ordered
 // recipe list. Reading/writing it serializes name scans across concurrent saves
@@ -99,7 +101,7 @@ async function writeRecipeWithUniqueNames(id: string, data: Record<string, unkno
     }
     transaction.set(guardRef, { deleted: true, items: [], revision: (guard.data()?.revision ?? 0) + 1 })
     transaction.set(doc(db, COLLECTION, id), data)
-  })
+  }).finally(expireRecipes)
 }
 
 export async function saveRecipeToFirestore(
@@ -167,7 +169,7 @@ export async function updateRecipeCookingDatesInFirestore(id: string, cookedDate
     if (!current || current.deleted) throw Object.assign(new Error('This recipe was deleted.'), { code: 'recipe/deleted' })
     if ((current.revision ?? 0) !== expectedRevision) throw Object.assign(new Error('This recipe changed in another session.'), { code: 'recipe/conflict' })
     transaction.update(recipeRef, { ...history, revision: expectedRevision + 1 })
-  })
+  }).finally(expireRecipes)
 }
 
 // Adds (cooked) or removes one cooking date on several recipes at once (calendar registration and its undo).
@@ -189,7 +191,7 @@ export async function setRecipesCookingDateInFirestore(ids: string[], date: stri
       changed.push({ id: ids[index], cookedDates: history.cookedDates, revision })
     })
     return changed
-  })
+  }).finally(expireRecipes)
 }
 
 export async function deleteRecipeFromFirestore(id: string, expectedRevision?: number): Promise<void> {
@@ -205,16 +207,18 @@ export async function deleteRecipeFromFirestore(id: string, expectedRevision?: n
     }
     transaction.set(guardRef, { deleted: true, items: [], revision: (guard.data()?.revision ?? 0) + 1 })
     transaction.set(doc(db, COLLECTION, id), { deleted: true, revision: (current?.revision ?? 0) + 1 }, { merge: true })
-  })
+  }).finally(expireRecipes)
 }
 
-export async function loadRecipesFromFirestore(): Promise<FirestoreRecipe[]> {
-  const q = query(collection(db, COLLECTION), orderBy('createdAt', 'asc'))
-  const snapshot = await getDocs(q)
-  return snapshot.docs.map((doc) => ({
-    id: doc.id,
-    ...(doc.data() as Omit<FirestoreRecipe, 'id'>),
-  })).map(recipe => ({
+export async function loadRecipesFromFirestore({ fresh = false } = {}): Promise<FirestoreRecipe[]> {
+  const stored = await cachedList<FirestoreRecipe>(COLLECTION, async () => {
+    const snapshot = await getDocs(query(collection(db, COLLECTION), orderBy('createdAt', 'asc')))
+    return {
+      data: snapshot.docs.map(doc => ({ id: doc.id, ...(doc.data() as Omit<FirestoreRecipe, 'id'>) })),
+      offline: snapshot.metadata?.fromCache === true,
+    }
+  }, fresh)
+  return stored.map(recipe => ({
     ...recipe,
     ...reconcileRecipeGallery({ ...recipe, id: '' }),
     items: recipe.items.map(item => ({ ...item, ingredientId: canonicalIngredientId(item.ingredientId) })),

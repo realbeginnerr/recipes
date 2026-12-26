@@ -15,6 +15,7 @@ import {
   ingredientByName,
   type FirestoreIngredient,
 } from '../services/ingredientService'
+import { expireReadCache } from '../services/readCache'
 import { loadRecipesFromFirestore, type FirestoreRecipe } from '../services/recipeService'
 import { ingredientInUseMessage } from '../utils/ingredientUsage'
 import { saveReport, loadReports, deleteReport, type IngredientReport } from '../services/reportService'
@@ -104,6 +105,7 @@ export function IngredientsPage({ visibleIds }: { visibleIds?: string[] } = {}) 
       setLoading(false)
       return
     }
+    expireReadCache('ingredients') // saving overwrites the whole document, so start from server data
     loadIngredientsFromFirestore()
       .then(() => setIngredients(dedupeIngredients(isKo, sortOrder)))
       .catch(console.error)
