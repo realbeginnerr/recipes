@@ -51,7 +51,7 @@ export function SelectedFilterChips<T extends string>({ groups, selected, onChan
   const { language } = useLanguage()
   const ko = language === 'ko'
   const names = new Map(groups.flatMap(group => group.options.map(option => [option.value, option.label] as const)))
-  return <div className="catalog-selected-chips" role="group" aria-label={ko ? '선택한 필터' : 'Selected filters'}>
+  return <div className="catalog-selected-chips" data-empty={!selected.length || undefined} role="group" aria-label={ko ? '선택한 필터' : 'Selected filters'}>
     {!selected.length && <Button type="button" variant="filter" size="compact" aria-pressed="true">{ko ? '전체' : 'All'}</Button>}
     {selected.map(value => <Button key={value} type="button" variant="filter" size="compact" aria-pressed="true" aria-label={ko ? `${names.get(value) ?? value} 해제` : `Remove ${names.get(value) ?? value}`} onClick={() => onChange(selected.filter(item => item !== value))}>
       {names.get(value) ?? value}<XIcon aria-hidden="true" />

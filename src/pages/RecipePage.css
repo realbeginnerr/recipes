@@ -25,9 +25,14 @@
 .catalog-count-row .catalog-intro__subtle-action + .catalog-view-actions { margin-left: 0; }
 .catalog-view-switch { display: inline-flex; border: 1px solid #E5EAE9; }
 .catalog-view-actions .catalog-filter-button { width: 40px; height: 38px; border-radius: 0; color: #596B64; }
-.catalog-selected-chips { display: flex; flex: 1; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.catalog-selected-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .catalog-selected-chips button { gap: 4px; }
-.catalog-toolbar__inner > [data-slot="select-trigger"] { margin-left: auto; }
+.catalog-view-actions > [data-slot="select-trigger"] { height: 38px; border-radius: 0; }
+/* Phones: chosen chips and the checkbox drop to their own lines so the buttons stay at the top right. */
+@media (max-width: 639px) {
+  .catalog-count-row .catalog-uncooked-only { order: 2; flex-basis: 100%; }
+  .catalog-count-row .catalog-selected-chips:not([data-empty]) { order: 1; flex-basis: 100%; }
+}
 .catalog-filter-dialog__title { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #899591; }
 .catalog-filter-dialog__chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .catalog-filter-dialog__actions { display: flex; justify-content: space-between; gap: 8px; }
