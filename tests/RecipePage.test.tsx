@@ -131,3 +131,17 @@ it('switches between the list and the cooking calendar, and keeps search results
   localStorage.clear()
 })
 
+it('applies popup filters only when 완료 is pressed', async () => {
+  vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
+  render(<MemoryRouter><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
+  await screen.findByRole('button', { name: '레시피 더 보기' })
+  fireEvent.click(screen.getByRole('button', { name: '필터', exact: true }))
+  fireEvent.click(await screen.findByRole('button', { name: '요리 해봤던 것', exact: true }))
+  expect(screen.queryByRole('button', { name: '요리 해봤던 것 해제', hidden: true })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect(screen.queryByRole('group', { name: '선택한 필터' })).toBeNull()
+  await choose('요리 해봤던 것')
+  expect(screen.getByRole('button', { name: '요리 해봤던 것 해제' })).toBeTruthy()
+})
+

@@ -15,21 +15,25 @@ export function RecipeFilterButton<T extends string>({ groups, selected, onChang
   const { language } = useLanguage()
   const ko = language === 'ko'
   const [open, setOpen] = useState(false)
+  // Choices made in the popup stay here until 완료; closing it any other way drops them.
+  const [draft, setDraft] = useState<readonly T[]>(selected)
   const label = ko ? '필터' : 'Filters'
-  const toggle = (value: T) => onChange(selected.includes(value) ? selected.filter(item => item !== value) : [...selected, value])
+  const toggle = (value: T) => setDraft(current => current.includes(value) ? current.filter(item => item !== value) : [...current, value])
+  const show = () => { setDraft(selected); setOpen(true) }
+  const apply = () => { onChange([...draft]); setOpen(false) }
 
   return <>
-    <Button type="button" variant="outline" size="icon" className="catalog-filter-button" aria-label={label} title={label} aria-haspopup="dialog" onClick={() => setOpen(true)}><ListFilter aria-hidden="true" /></Button>
+    <Button type="button" variant="outline" size="icon" className="catalog-filter-button" aria-label={label} title={label} aria-haspopup="dialog" onClick={show}><ListFilter aria-hidden="true" /></Button>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="catalog-filter-dialog" lang={language}>
         <DialogHeader><DialogTitle>{label}</DialogTitle></DialogHeader>
         {groups.map(group => <div key={group.title} role="group" aria-label={group.title}>
           <p className="catalog-filter-dialog__title">{group.title}</p>
-          <div className="catalog-filter-dialog__chips">{group.options.map(option => <Button key={option.value} type="button" variant="filter" size="compact" aria-pressed={selected.includes(option.value)} onClick={() => toggle(option.value)}>{option.label}</Button>)}</div>
+          <div className="catalog-filter-dialog__chips">{group.options.map(option => <Button key={option.value} type="button" variant="filter" size="compact" aria-pressed={draft.includes(option.value)} onClick={() => toggle(option.value)}>{option.label}</Button>)}</div>
         </div>)}
         <div className="catalog-filter-dialog__actions">
-          <Button type="button" variant="ghost" disabled={selected.length === 0} onClick={() => onChange([])}>{ko ? '모두 해제' : 'Clear all'}</Button>
-          <Button type="button" onClick={() => setOpen(false)}>{ko ? '완료' : 'Done'}</Button>
+          <Button type="button" variant="ghost" disabled={draft.length === 0} onClick={() => setDraft([])}>{ko ? '모두 해제' : 'Clear all'}</Button>
+          <Button type="button" onClick={apply}>{ko ? '완료' : 'Done'}</Button>
         </div>
       </DialogContent>
     </Dialog>
