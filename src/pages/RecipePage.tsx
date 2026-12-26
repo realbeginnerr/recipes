@@ -1,5 +1,6 @@
 import { CalendarDays, LayoutGrid } from 'lucide-react'
 import { CalendarPage } from './CalendarPage'
+import { ScrollTopButton } from '../components/ScrollTopButton'
 import { RecipeFilterButton, SelectedFilterChips, type FilterGroup } from '../components/RecipeFilter'
 import { getIngredientDisplayName, getRecipeDisplayName } from '../utils/displayNames'
 import { useUiCopy } from '../context/LanguageContext'
@@ -225,5 +226,6 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
         : <><RecipeGrid recipes={visibleRecipes.slice(0, limit)} variant={blendingTea ? 'product' : 'recipe'} />{(hasMore || blendingTea) && <div className="catalog-end">{hasMore ? <Button variant="ghost" size="content" type="button" onClick={() => setLimit(n => n + pageSize)}>{ko ? `${itemLabel} 더 보기` : `Load more ${itemLabel.toLowerCase()}`}</Button> : <span>🎉 {ko ? '차를 모두 둘러봤어요!' : 'You’ve seen all the tea!'}</span>}</div>}</>}
     </div>
     {calendarView && <CalendarPage embedded filter={recipe => matchesChips(recipe, category) && (!uncookedOnly || recipeMatchesCookedFilter(recipe, '아직 요리 전'))} />}
+    {!blendingTea && <ScrollTopButton />}
   </section>
 }
