@@ -18,7 +18,7 @@ import { translateContent } from '../../i18n/content'
 
 type CardVariant = 'recipe' | 'product'
 
-export function RecipeCard({ recipe, openInNewTab = false, variant = 'recipe' }: { recipe: Recipe; openInNewTab?: boolean; variant?: CardVariant }) {
+export function RecipeCard({ recipe, openInNewTab = false, variant = 'recipe', showDetails = true }: { recipe: Recipe; openInNewTab?: boolean; variant?: CardVariant; showDetails?: boolean }) {
   const { language } = useLanguage()
   const name = getRecipeDisplayName(recipe, language)
   const minutes = recipe.cookingTimeMinutes
@@ -52,11 +52,13 @@ export function RecipeCard({ recipe, openInNewTab = false, variant = 'recipe' }:
           {price !== null && regularPrice !== null && price < regularPrice && <del aria-label={language === 'ko' ? '정상 판매가' : 'Regular price'}>{regularPrice.toLocaleString('en-US', { maximumFractionDigits: 1 })}{language === 'ko' ? '원' : ' KRW'}</del>}
         </div>}
         {variant === 'recipe' && macros && <>
-          {incomplete && <p className="text-sm">{language === 'ko' ? '일부 재료 제외 · 영양 정보 불완전' : 'Some ingredients excluded · Incomplete nutrition'}</p>}
+          {showDetails && incomplete && <p className="text-sm">{language === 'ko' ? '일부 재료 제외 · 영양 정보 불완전' : 'Some ingredients excluded · Incomplete nutrition'}</p>}
           <div className="recipe-card__rating"><StarRating label={language === 'ko' ? '맛' : 'Taste'} value={recipe.tasteRating ?? 4} showLabel={false} /></div>
-          <p className="recipe-card__macro-grams">{language === 'ko' ? '탄단지(g)' : 'C/P/F(g)'} <span>{formatTableNumber(macros.carbs)} <span className="recipe-card__macro-separator">•</span> {formatTableNumber(macros.protein)}{powderGrams > 0 && <span className="recipe-card__powder-grams" title={language === 'ko' ? `단백질 파우더 섭취량: ${formatTableNumber(powderGrams)}g` : `Protein powder serving: ${formatTableNumber(powderGrams)}g`}> ({formatTableNumber(powderGrams)})</span>} <span className="recipe-card__macro-separator">•</span> {formatTableNumber(macros.fat)}</span></p>
-          <NutritionSummary {...macros} perMeal showRatio={false} />
-          <p className="recipe-card__cooking-time">{language === 'ko' ? '조리시간' : 'Cooking time'} <span>{cookingTime}</span></p>
+          {showDetails && <>
+            <p className="recipe-card__macro-grams">{language === 'ko' ? '탄단지(g)' : 'C/P/F(g)'} <span>{formatTableNumber(macros.carbs)} <span className="recipe-card__macro-separator">•</span> {formatTableNumber(macros.protein)}{powderGrams > 0 && <span className="recipe-card__powder-grams" title={language === 'ko' ? `단백질 파우더 섭취량: ${formatTableNumber(powderGrams)}g` : `Protein powder serving: ${formatTableNumber(powderGrams)}g`}> ({formatTableNumber(powderGrams)})</span>} <span className="recipe-card__macro-separator">•</span> {formatTableNumber(macros.fat)}</span></p>
+            <NutritionSummary {...macros} perMeal showRatio={false} />
+            <p className="recipe-card__cooking-time">{language === 'ko' ? '조리시간' : 'Cooking time'} <span>{cookingTime}</span></p>
+          </>}
         </>}
       </div>
     </>
@@ -68,7 +70,8 @@ export function RecipeCard({ recipe, openInNewTab = false, variant = 'recipe' }:
 export function RecipeGrid({ recipes, variant = 'recipe' }: { recipes: Recipe[]; variant?: CardVariant }) {
   return (
     <div className="recipe-grid">
-      {recipes.map((r) => <RecipeCard key={r.id} recipe={r} variant={variant} />)}
+      {/* The list view shows no nutrition or cooking time; the roulette cards still do. */}
+      {recipes.map((r) => <RecipeCard key={r.id} recipe={r} variant={variant} showDetails={false} />)}
     </div>
   )
 }
