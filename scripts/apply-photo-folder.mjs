@@ -89,8 +89,13 @@ const fillPairs9 = {
 const fillPairs10 = {
   '261225_카스테라.webp': '카스테라',
 }
+// Run 11 (12-26): 바탕화면에 올린 261226 사진.
+const fillPairs11 = {
+  '261226_단팥호빵 (2).png': '단팥 호빵',
+  '261226_시래기국.png': '시래기 된장국',
+}
 const replaceMode = process.argv.includes('--replace')
-const pairs = replaceMode ? replacePairs : process.argv.includes('--run10') ? fillPairs10 : process.argv.includes('--run9') ? fillPairs9 : process.argv.includes('--run8') ? fillPairs8 : process.argv.includes('--run7') ? fillPairs7 : process.argv.includes('--run6') ? fillPairs6 : process.argv.includes('--run5') ? fillPairs5 : process.argv.includes('--run4') ? fillPairs4 : process.argv.includes('--run3') ? fillPairs3 : fillPairs
+const pairs = replaceMode ? replacePairs : process.argv.includes('--run11') ? fillPairs11 : process.argv.includes('--run10') ? fillPairs10 : process.argv.includes('--run9') ? fillPairs9 : process.argv.includes('--run8') ? fillPairs8 : process.argv.includes('--run7') ? fillPairs7 : process.argv.includes('--run6') ? fillPairs6 : process.argv.includes('--run5') ? fillPairs5 : process.argv.includes('--run4') ? fillPairs4 : process.argv.includes('--run3') ? fillPairs3 : fillPairs
 
 const recipes = await loadRecipes()
 const byName = name => { const found = recipes.filter(recipe => recipe.nameKo === name); if (found.length !== 1) throw new Error(`Expected one recipe named ${name}, found ${found.length}`); return found[0] }
