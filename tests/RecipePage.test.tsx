@@ -130,6 +130,17 @@ it('opens on the cooking calendar, switches to the list, and keeps search result
   expect(screen.queryByRole('table')).toBeNull()
 })
 
+it('shows only photos and names in the photo view', async () => {
+  vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
+  render(<MemoryRouter initialEntries={['/recipes?view=list']}><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)
+  await screen.findByRole('button', { name: '레시피 더 보기' })
+  fireEvent.click(screen.getByRole('button', { name: '사진만 보기' }))
+  expect(screen.getByRole('button', { name: '사진만 보기' }).getAttribute('aria-pressed')).toBe('true')
+  // None of these recipes has a photo, so the gallery stays empty.
+  expect(screen.queryByRole('link', { name: '요리 1' })).toBeNull()
+  expect(screen.queryByRole('table')).toBeNull()
+})
+
 it('applies popup filters only when 완료 is pressed', async () => {
   vi.spyOn(window, 'matchMedia').mockImplementation(query => ({ matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }))
   render(<MemoryRouter initialEntries={['/recipes?view=list']}><LanguageProvider><SearchProvider><RecipePage /></SearchProvider></LanguageProvider></MemoryRouter>)

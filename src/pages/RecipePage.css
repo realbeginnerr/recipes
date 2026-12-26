@@ -26,6 +26,12 @@
 .catalog-filter-group + .catalog-view-group { margin-left: 0; }
 .catalog-count-row .catalog-intro__subtle-action + .catalog-filter-group { margin-left: 0; }
 .catalog-view-switch { display: inline-flex; border: 1px solid #E5EAE9; }
+.photo-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 768px) { .photo-gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.photo-gallery a { display: block; color: inherit; text-decoration: none; }
+.photo-gallery__image { display: block; aspect-ratio: 1; overflow: hidden; background: #DDE2E0; }
+.photo-gallery__image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-gallery__name { display: block; margin-top: 8px; font-size: 14px; color: #122B22; }
 .catalog-filter-group .catalog-filter-button { width: 40px; height: 38px; border-radius: 0; color: #596B64; }
 .catalog-selected-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .catalog-selected-chips button { gap: 4px; }
@@ -35,9 +41,11 @@
   .catalog-count-row { column-gap: 4px; }
   .catalog-count-row .catalog-filter-group { flex: 1; justify-content: flex-end; gap: 4px; margin-left: 0; }
   .catalog-count-row .catalog-uncooked-only { flex: 1; min-width: 96px; gap: 4px; font-size: 12px; line-height: 1.35; word-break: keep-all; }
-  .catalog-count-row .catalog-view-group > [data-slot="select-trigger"] { padding-inline: 8px; font-size: 13px; }
+  .catalog-count-row .catalog-view-group > [data-slot="select-trigger"] { padding-inline: 6px; gap: 4px; font-size: 12px; }
   .catalog-count-row .catalog-view-group { margin-left: auto; }
   .catalog-count-row .catalog-view-group { gap: 4px; }
+  .catalog-count-row .catalog-view-switch button { width: 30px; }
+  .catalog-count-row .catalog-filter-group .catalog-filter-button { width: 32px; }
   .catalog-count-row .catalog-selected-chips { order: 1; flex-basis: 100%; }
   .catalog-count-row .catalog-intro__subtle-action { order: 2; margin-left: auto; }
 }
