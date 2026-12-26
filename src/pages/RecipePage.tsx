@@ -140,7 +140,7 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
     .filter(recipe => blendingTea ? recipe.catalog === 'tea' || getRecipeCategories(recipe).includes('차') : recipe.catalog !== 'tea')
     // Chips of one kind widen the list, different kinds narrow it (e.g. 소고기 + 한식 = Korean beef dishes).
     .filter(recipe => matchesChips(recipe, category))
-    .filter(recipe => !uncookedOnly || recipeMatchesCookedFilter(recipe, '아직 요리 전'))
+    .filter(recipe => calendarView || !uncookedOnly || recipeMatchesCookedFilter(recipe, '아직 요리 전'))
     .filter(recipe => !blendingTea || teaCategory === '전체' || getTeaTags(recipe).includes(teaCategory))
     .filter(recipe => !appliedSearch || recipeMatchesSearch(recipe, appliedSearch))
     .filter(recipe => !ingredientId || recipeContainsIngredient(recipe, ingredientId))
@@ -164,7 +164,7 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
       }
       const result = (a.createdAt ?? 0) - (b.createdAt ?? 0)
       return sortOrder === 'date-asc' ? result : -result
-    }), [recipes, category, teaCategory, appliedSearch, ingredientId, isAdmin, sortOrder, ko, language, blendingTea, uncookedOnly])
+    }), [recipes, category, teaCategory, appliedSearch, ingredientId, isAdmin, sortOrder, ko, language, blendingTea, uncookedOnly, calendarView])
 
   const criteria = JSON.stringify([category, teaCategory, appliedSearch, ingredientId, sortOrder, homeVersion, blendingTea, uncookedOnly])
   const previousCriteria = useRef(criteria)
@@ -216,7 +216,7 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
         next.delete('ingredient')
         return next
       })}>{ko ? '재료 필터 해제' : 'Clear ingredient filter'}</Button></p>}
-      {!loading && <div className="catalog-count-row"><p className={blendingTea ? 'catalog-count' : 'catalog-count sr-only'} role="status">{itemLabel} <strong>{visibleRecipes.length}{ko ? '개' : ''}</strong>{appliedSearch && <span> · “{appliedSearch}”</span>}</p>{!blendingTea && <SelectedFilterChips groups={filterGroups} selected={category} onChange={setCategory} />}{isAdmin && !blendingTea && <Button onClick={() => requestAccess('/add-recipe')} variant="link" size="content" className="catalog-intro__subtle-action">{ko ? '레시피 추가' : 'Add recipe'}</Button>}{!blendingTea && <><div className="catalog-filter-group"><label className="catalog-uncooked-only"><input type="checkbox" checked={uncookedOnly} onChange={event => setUncookedOnly(event.target.checked)} />{ko ? '요리 날짜 없는 것만 보기' : 'Only without cooking dates'}</label><RecipeFilterButton groups={filterGroups} selected={category} onChange={setCategory} /></div><div className="catalog-view-group">{sortSelect}<div className="catalog-view-switch" role="group" aria-label={ko ? '보기 방식' : 'View'}>
+      {!loading && <div className="catalog-count-row"><p className={blendingTea ? 'catalog-count' : 'catalog-count sr-only'} role="status">{itemLabel} <strong>{visibleRecipes.length}{ko ? '개' : ''}</strong>{appliedSearch && <span> · “{appliedSearch}”</span>}</p>{!blendingTea && <SelectedFilterChips groups={filterGroups} selected={category} onChange={setCategory} />}{isAdmin && !blendingTea && <Button onClick={() => requestAccess('/add-recipe')} variant="link" size="content" className="catalog-intro__subtle-action">{ko ? '레시피 추가' : 'Add recipe'}</Button>}{!blendingTea && <><div className="catalog-filter-group"><label className="catalog-uncooked-only"><input type="checkbox" disabled={calendarView} checked={!calendarView && uncookedOnly} onChange={event => setUncookedOnly(event.target.checked)} />{ko ? '요리 날짜 없는 것만 보기' : 'Only without cooking dates'}</label><RecipeFilterButton groups={filterGroups} selected={category} onChange={setCategory} /></div><div className="catalog-view-group">{sortSelect}<div className="catalog-view-switch" role="group" aria-label={ko ? '보기 방식' : 'View'}>
         <Button type="button" variant="ghost" size="icon" aria-label={ko ? '캘린더로 보기' : 'Calendar view'} title={ko ? '캘린더로 보기' : 'Calendar view'} aria-pressed={calendarView} onClick={() => showView('calendar')}><CalendarDays aria-hidden="true" /></Button>
         <Button type="button" variant="ghost" size="icon" aria-label={ko ? '목록으로 보기' : 'List view'} title={ko ? '목록으로 보기' : 'List view'} aria-pressed={!calendarView} onClick={() => showView('list')}><LayoutGrid aria-hidden="true" /></Button>
       </div></div></>}</div>}
@@ -225,7 +225,7 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
         : visibleRecipes.length === 0 ? <ContentState icon={blendingTea ? '🍵' : '🥗'} title={ko ? `조건에 맞는 ${blendingTea ? '차' : itemLabel}가 없어요` : `No ${itemLabel.toLowerCase()} match your selection`} description={ko ? '필터를 조정하거나 새로운 항목을 등록해보세요.' : 'Try adjusting your filters or adding a new item.'}><div className="catalog-empty-actions"><Button className="catalog-primary" onClick={() => { setCategory([]); setUncookedOnly(false); setSearchParams(blendingTea ? {} : { view: 'list' }); resetHome() }}>{ko ? '필터 초기화' : 'Reset filters'}</Button>{!blendingTea && <RegistrationActions kind="recipe" />}</div></ContentState>
         : <><RecipeGrid recipes={visibleRecipes.slice(0, limit)} variant={blendingTea ? 'product' : 'recipe'} />{(hasMore || blendingTea) && <div className="catalog-end">{hasMore ? <Button variant="ghost" size="content" type="button" onClick={() => setLimit(n => n + pageSize)}>{ko ? `${itemLabel} 더 보기` : `Load more ${itemLabel.toLowerCase()}`}</Button> : <span>🎉 {ko ? '차를 모두 둘러봤어요!' : 'You’ve seen all the tea!'}</span>}</div>}</>}
     </div>
-    {calendarView && <CalendarPage embedded filter={recipe => matchesChips(recipe, category) && (!uncookedOnly || recipeMatchesCookedFilter(recipe, '아직 요리 전'))} />}
+    {calendarView && <CalendarPage embedded filter={recipe => matchesChips(recipe, category)} />}
     {!blendingTea && <ScrollTopButton />}
   </section>
 }

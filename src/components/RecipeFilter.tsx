@@ -34,7 +34,6 @@ export function RecipeFilterButton<T extends string>({ groups, selected, onChang
           <div className="catalog-filter-dialog__chips">{group.options.map(option => <Button key={option.value} type="button" variant="filter" size="compact" aria-pressed={draft.includes(option.value)} onClick={() => toggle(option.value)}>{option.label}</Button>)}</div>
         </div>)}
         <div className="catalog-filter-dialog__actions">
-          <Button type="button" variant="ghost" disabled={draft.length === 0} onClick={() => setDraft([])}>{ko ? '모두 해제' : 'Clear all'}</Button>
           <Button type="button" onClick={apply}>{ko ? '완료' : 'Done'}</Button>
         </div>
       </DialogContent>

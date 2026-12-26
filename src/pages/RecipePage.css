@@ -20,6 +20,8 @@
 .catalog-count-row .catalog-count { margin: 0; }
 .catalog-count-row .catalog-intro__subtle-action { margin: 0 0 0 auto; flex-shrink: 0; }
 .catalog-uncooked-only { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; font-size: 14px; color: #596B64; cursor: pointer; }
+.catalog-uncooked-only:has(input:disabled) { color: #ACB5B2; cursor: default; }
+.catalog-uncooked-only input:disabled { cursor: default; }
 .catalog-uncooked-only input { width: 16px; height: 16px; margin: 0; accent-color: #122B22; cursor: pointer; }
 .catalog-filter-group, .catalog-view-group { display: inline-flex; align-items: center; gap: 8px; }
 .catalog-filter-group, .catalog-view-group { margin-left: auto; }
@@ -43,7 +45,7 @@
 }
 .catalog-filter-dialog__title { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #899591; }
 .catalog-filter-dialog__chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.catalog-filter-dialog__actions { display: flex; justify-content: space-between; gap: 8px; }
+.catalog-filter-dialog__actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 .catalog-view-switch button { width: 40px; height: 36px; border-radius: 0; color: #596B64; }
 .catalog-view-switch button[aria-pressed="true"] { background: #255A46; color: #FFFFFF; }
