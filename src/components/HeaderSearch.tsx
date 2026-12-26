@@ -81,6 +81,7 @@ export function HeaderSearch() {
 
   return <form role="search" className="header-search" onSubmit={submit} onKeyDown={onKeyDown}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false) }}>
+    <span className="header-search__icon" aria-hidden="true">⌕</span>
     <Input density="compact" type="search" enterKeyHint="search" aria-label={ko ? '통합 검색' : 'Search everything'} placeholder={ko ? '검색어 입력' : 'Search'}
       value={draft} onChange={event => change(event.target.value)} onFocus={() => setOpen(true)} />
     {open && query && <div className="header-search__panel">
