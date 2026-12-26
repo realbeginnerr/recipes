@@ -113,3 +113,6 @@
 /* Card stars are small: 14px with a 2px gap. */
 .recipe-catalog .recipe-card .star-rating { gap: 2px; }
 .recipe-catalog .recipe-card .star-rating__star { font-size: 14px; }
+/* Short dish names read better centred under the photo, with the stars. */
+.recipe-catalog.recipe-list-catalog .card-photo + .recipe-card__footer { text-align: center; }
+.recipe-catalog.recipe-list-catalog .card-photo + .recipe-card__footer .star-rating { justify-content: center; }
