@@ -176,12 +176,12 @@ export function RecipePage({ blendingTea = false }: { blendingTea?: boolean }) {
       {blendingTea
         ? <CategoryFilter<TeaCategory> label={ko ? '상품 분류' : 'Product categories'} value={teaCategory} options={(['전체', '그릇', '수저', '매트', '기타'] as const).map(value => ({ value, label: ko ? value : teaCategoryEnglish[value] }))} onValueChange={setTeaCategory} />
         : <CategoryFilter<RecipeChip> label={ko ? '레시피 분류' : 'Recipe categories'} value={category.length ? category : ['전체']} options={(['전체', ...proteinFilters, ...cookedFilters, ...recipeCategories.filter(value => value !== '전체' && value !== '차')] as RecipeChip[]).map(value => ({ value, label: ko ? value : isProteinFilter(value) ? proteinEnglish[value] : isCookedFilter(value) ? cookedEnglish[value] : categoryEnglish[value] }))} onValueChange={value => setCategory(value === '전체' ? [] : [value])} />}
-      <SearchField label={blendingTea ? (ko ? '검색' : 'Search') : (ko ? `${itemLabel} 검색` : `Search ${itemLabel.toLowerCase()}`)} value={appliedSearch} onValueChange={value => setSearchParams(current => {
+      {blendingTea && <SearchField label={ko ? '검색' : 'Search'} value={appliedSearch} onValueChange={value => setSearchParams(current => {
         const next = new URLSearchParams(current)
         if (value) next.set('q', value)
         else next.delete('q')
         return next
-      }, { replace: true })} />
+      }, { replace: true })} />}
       <SortSelect label={blendingTea ? (ko ? '상품 정렬' : 'Sort products') : (ko ? '레시피 정렬' : 'Sort recipes')} value={blendingTea && sortOrder === 'cooked-desc' ? 'date-desc' : sortOrder} options={[ ...(blendingTea ? [{ value: 'date-desc', label: ko ? '최근 등록순' : 'Newest first' }, { value: 'date-asc', label: ko ? '오래된 등록순' : 'Oldest first' }] : [{ value: 'cooked-desc', label: ko ? '최근 요리순' : 'Recently cooked' }, { value: 'cooked-asc', label: ko ? '옛날 요리순' : 'Cooked long ago' }]), { value: 'alpha-asc', label: ko ? 'ㄱ→ㅎ' : 'A→Z' }, { value: 'alpha-desc', label: ko ? 'ㅎ→ㄱ' : 'Z→A' }]} onValueChange={setSortOrder} />
     </CatalogToolbar>
     <div className="catalog-container catalog-results" aria-busy={loading}>

@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { getIngredientDisplayName } from '../utils/displayNames'
 import { ContentState } from '../components/feedback/ContentState'
 import { RegistrationActions } from '../components/catalog/RegistrationRequestButton'
@@ -7,7 +8,7 @@ import { IngredientCard } from '../components/ingredient/IngredientCard'
 import { IngredientsPage as IngredientTable } from './IngredientManagementPage'
 import { ContentSwitcher, Switch } from '@carbon/react'
 import { LayoutGrid, List } from 'lucide-react'
-import { PageIntro, CatalogToolbar, CategoryFilter, SearchField } from '../components/catalog/CatalogControls'
+import { PageIntro, CatalogToolbar, CategoryFilter } from '../components/catalog/CatalogControls'
 import { Button } from '@/components/ui/button'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLanguage } from '../context/LanguageContext'
@@ -69,7 +70,9 @@ export function IngredientsPage() {
       setDeleting(new Set(deletingIds.current))
     }
   }
-  const [query, setQuery] = useState('')
+  // The search box lives in the site header; this list follows its ?q= value.
+  const [searchParams] = useSearchParams()
+  const query = searchParams.get('q') ?? ''
   const [category, setCategory] = useState<string[]>([])
   const [favorites, setFavorites] = useState(loadFavoriteIngredientIds)
   useEffect(() => {
@@ -130,7 +133,6 @@ export function IngredientsPage() {
         if (value === '즐겨찾기') setFavorites(loadFavoriteIngredientIds())
         setCategory(value === '전체' ? [] : [value])
       }} />
-      <SearchField label={ko ? '식재료 검색' : 'Search ingredients'} value={query} onValueChange={setQuery} />
       {ingredientFeatures.viewSwitcher && <ContentSwitcher className="ingredient-view-switcher" size="sm" aria-label={ko ? '식재료 보기 방식' : 'Ingredient view'} selectedIndex={view === 'grid' ? 0 : 1} onChange={({ name }) => {
         if (name === 'grid' || name === 'list') changeView(name)
       }}>

@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { EllipsisVertical } from 'lucide-react'
 import { Button } from './ui/button'
 import { LanguageToggle } from './LanguageToggle'
+import { HeaderSearch } from './HeaderSearch'
 import { useAddPageAccess } from './AddPageAccessProvider'
 import { useLanguage } from '../context/LanguageContext'
 import { useSearch } from '../context/SearchContext'
@@ -51,7 +52,7 @@ export function SiteHeader() {
           T'S RECIPE
         </Link>
         <nav className="reference-main-nav" aria-label={ko ? '주 메뉴' : 'Main navigation'}>{renderLinks(links)}{contactLink}</nav>
-        <div className="reference-language-toggle">{adminLink}<LanguageToggle /></div>
+        <div className="reference-header-tools"><HeaderSearch /><div className="reference-language-toggle">{adminLink}<LanguageToggle /></div></div>
         <Button variant="ghost" size="menu" ref={menuButton} className="reference-menu-toggle" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label={ko ? (menuOpen ? '더보기 닫기' : '더보기') : 'More'} onClick={() => setMenuOpen(value => !value)}><EllipsisVertical aria-hidden="true" /></Button>
       </div>
       {menuOpen && <nav className="reference-mobile-nav" id="mobile-navigation" aria-label={ko ? '더보기 메뉴' : 'More menu'}>{renderLinks(links.filter(link => !primary.includes(link.to)))}{contactLink}<div className="reference-mobile-language-toggle">{adminLink}<LanguageToggle /></div></nav>}

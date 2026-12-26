@@ -26,6 +26,8 @@ export function recipeMatchesSearch(
   if (recipe.nameKo.toLowerCase().includes(normalized)) return true
   if (recipe.name.toLowerCase().includes(normalized)) return true
   if (getRecipeDisplayName(recipe, 'en').toLowerCase().includes(normalized)) return true
+  const written = [recipe.memo ?? '', ...(recipe.cookingSteps ?? []).map(step => step.text)]
+  if (written.some(text => text.toLowerCase().includes(normalized))) return true
   return recipe.items.some((item) => {
     const ingredient = ingredientById.get(item.ingredientId)
     return ingredient ? ingredientMatchesSearch(ingredient, query) : false

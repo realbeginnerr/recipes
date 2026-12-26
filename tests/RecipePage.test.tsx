@@ -39,8 +39,6 @@ it.each([false, true])('adds one batch of rows only on click and preserves earli
   expect(cards()[0]).toBe(first)
   while (screen.queryByRole('button', { name: '레시피 더 보기' })) fireEvent.click(screen.getByRole('button', { name: '레시피 더 보기' }))
   expect(cards()).toHaveLength(95)
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '요리 94' } })
-  await waitFor(() => expect(cards()).toHaveLength(1))
   vi.unstubAllGlobals()
 })
 
