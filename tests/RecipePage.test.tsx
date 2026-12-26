@@ -83,7 +83,7 @@ it('filters by cooked and not-yet-cooked recipes', async () => {
   await waitFor(() => expect(screen.queryByRole('link', { name: '요리 0' })).toBeNull())
   expect(screen.getByRole('link', { name: '요리 3' })).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: '아직 요리 전 해제' }))
-  expect(screen.queryByRole('group', { name: '선택한 필터' })).toBeNull()
+  expect(screen.getByRole('button', { name: '전체', exact: true }).getAttribute('aria-pressed')).toBe('true')
   await waitFor(() => expect(screen.getByRole('link', { name: '요리 0' })).toBeTruthy())
 })
 
@@ -140,7 +140,7 @@ it('applies popup filters only when 완료 is pressed', async () => {
   expect(screen.queryByRole('button', { name: '요리 해봤던 것 해제', hidden: true })).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'Close' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-  expect(screen.queryByRole('group', { name: '선택한 필터' })).toBeNull()
+  expect(screen.getByRole('button', { name: '전체', exact: true }).getAttribute('aria-pressed')).toBe('true')
   await choose('요리 해봤던 것')
   expect(screen.getByRole('button', { name: '요리 해봤던 것 해제' })).toBeTruthy()
 })

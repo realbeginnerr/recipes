@@ -27,6 +27,8 @@ export function RecipeFilterButton<T extends string>({ groups, selected, onChang
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="catalog-filter-dialog" lang={language}>
         <DialogHeader><DialogTitle>{label}</DialogTitle></DialogHeader>
+        {/* '전체' is what is chosen when nothing else is. */}
+        <div className="catalog-filter-dialog__chips"><Button type="button" variant="filter" size="compact" aria-pressed={draft.length === 0} onClick={() => setDraft([])}>{ko ? '전체' : 'All'}</Button></div>
         {groups.map(group => <div key={group.title} role="group" aria-label={group.title}>
           <p className="catalog-filter-dialog__title">{group.title}</p>
           <div className="catalog-filter-dialog__chips">{group.options.map(option => <Button key={option.value} type="button" variant="filter" size="compact" aria-pressed={draft.includes(option.value)} onClick={() => toggle(option.value)}>{option.label}</Button>)}</div>
@@ -48,9 +50,9 @@ export function SelectedFilterChips<T extends string>({ groups, selected, onChan
 }) {
   const { language } = useLanguage()
   const ko = language === 'ko'
-  if (!selected.length) return null
   const names = new Map(groups.flatMap(group => group.options.map(option => [option.value, option.label] as const)))
   return <div className="catalog-selected-chips" role="group" aria-label={ko ? '선택한 필터' : 'Selected filters'}>
+    {!selected.length && <Button type="button" variant="filter" size="compact" aria-pressed="true">{ko ? '전체' : 'All'}</Button>}
     {selected.map(value => <Button key={value} type="button" variant="filter" size="compact" aria-pressed="true" aria-label={ko ? `${names.get(value) ?? value} 해제` : `Remove ${names.get(value) ?? value}`} onClick={() => onChange(selected.filter(item => item !== value))}>
       {names.get(value) ?? value}<XIcon aria-hidden="true" />
     </Button>)}
