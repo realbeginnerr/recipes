@@ -14,7 +14,7 @@
 .reference-request { display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 20px; border: 0; border-radius: 0; background: #255A46; color: white; font-size: 14px; cursor: pointer; text-decoration: none; }
 .reference-language-toggle { display: none; align-items: center; flex-shrink: 0; }
 .reference-header-tools { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: flex-end; gap: 8px; }
-.header-search { flex: 1; min-width: 0; max-width: 240px; }
+.header-search { flex: 1; min-width: 0; max-width: 150px; }
 .header-search input { width: 100%; min-width: 0; padding-inline: 8px; font-size: 16px; }
 .header-search input::placeholder { font-size: 14px; }
 .header-search__panel { position: absolute; top: 63px; left: 0; right: 0; max-height: calc(100dvh - 64px); overflow-y: auto; padding: 12px 16px; background: #fff; border-bottom: 1px solid #E5EAE9; box-shadow: 0 12px 24px rgb(13 31 25 / 12%); text-align: left; }
@@ -52,3 +52,14 @@
 }
 @media (min-width: 768px) { .reference-menu-toggle, .reference-mobile-nav { display: none; } }
 @media (max-width: 359px) { .reference-header .reference-main-nav a { font-size: 14px; padding: 0 6px; } .reference-header .reference-main-nav a.is-active::after { left: 6px; right: 6px; } .header-search input { padding-inline: 6px; } }
+/* Phones: the three main menus sit in the middle. Narrow phones have no spare width, so they centre in what the search box leaves;
+   from 660px there is room to centre them on the screen itself. */
+@media (max-width: 767px) {
+  .reference-header .reference-main-nav { margin-inline: auto; }
+  .reference-header .reference-header-tools { flex: 0 1 150px; }
+  .reference-header .reference-menu-toggle { margin-left: 0; }
+}
+@media (min-width: 660px) and (max-width: 767px) {
+  .reference-header .reference-main-nav { position: absolute; top: 0; left: 50%; height: 63px; margin: 0; transform: translateX(-50%); }
+  .reference-header .reference-header-tools { margin-left: auto; }
+}
